@@ -920,8 +920,12 @@ const BUILDINGS = [
 let viewer;
 const hotspotElements = new Map();
 
-const API_KEY = 'AIzaSyB3y3mk2apYZVTzBimsOwRPxSXMSJjYC8I';
-initCesium(API_KEY);
+const API_KEY = new URLSearchParams(window.location.search).get('key');
+if (!API_KEY) {
+  document.getElementById('loader').textContent = 'No API key — add ?key=YOUR_KEY to the URL.';
+} else {
+  initCesium(API_KEY);
+}
 
 // ============================================================================
 // CESIUM INITIALISATION
