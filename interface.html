@@ -644,7 +644,12 @@ const hotspotElements = new Map();
 const buildingCartesians = new Map();
 const MARKER_OFFSET = 8;
 
-const API_KEY = new URLSearchParams(window.location.search).get('key');
+let API_KEY = new URLSearchParams(window.location.search).get('key');
+if (API_KEY) {
+  localStorage.setItem('mapKey', API_KEY);
+} else {
+  API_KEY = localStorage.getItem('mapKey');
+}
 if (!API_KEY) {
   document.getElementById('loader').textContent = 'No API key — add ?key=YOUR_KEY to the URL.';
 } else {
