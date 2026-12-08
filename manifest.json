@@ -1,7 +1,7 @@
 {
   "name": "Lord Street — A Vanished Boulevard",
   "short_name": "Lord Street",
-  "start_url": "interface.html",
+  "start_url": "interface.html?key=AIzaSyDvHAFr9J8tzA6ml0kNZYzscshKL3NcTx8,
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0a0a0c",
