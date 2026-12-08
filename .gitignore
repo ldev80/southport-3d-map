@@ -1,7 +1,13 @@
 .DS_Store
 .claude/
 .playwright-mcp/
-_resources/
+_resources/*
+!_resources/logo_SouthportNow&Then.svg
+interface_ui/_resources/*
+!interface_ui/_resources/tokens.css
+!interface_ui/_resources/fonts/
+interface_ui/_resources/fonts/*
+!interface_ui/_resources/fonts/OPTIPermanent-Headline.otf
 *.mov
 *.png
 !images/**/*.png

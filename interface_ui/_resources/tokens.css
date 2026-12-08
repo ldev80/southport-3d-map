@@ -1,0 +1,36 @@
+:root {
+  /* Grid */
+  --canvas-w: 1640px;
+  --canvas-h: 2360px;
+  --margin: 32px;
+  --gutter: 20px;
+  --content-w: calc(var(--canvas-w) - 2 * var(--margin));
+  --col: calc((var(--content-w) - 5 * var(--gutter)) / 6);
+  --span-2: calc(2 * var(--col) + 1 * var(--gutter));
+  --span-3: calc(3 * var(--col) + 2 * var(--gutter));
+  --span-4: calc(4 * var(--col) + 3 * var(--gutter));
+
+  /* Colour */
+  --col-bg: #0a0a0c;
+  --col-panel: #313131;
+  --col-frame: #1a1a1e;
+  --col-text: #ffffff;
+  --col-text-secondary: #cccccc;
+  --col-text-tertiary: #999999;
+  --col-accent: #ffffff;
+
+  /* Typography */
+  --font-display: 'OPTIPermanent-Headline', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --text-heading: 256px;
+  --text-period: 128px;
+  --text-subheading: 48px;
+  --text-body: 32px;
+  --text-caption: 24px;
+
+  /* Spacing */
+  --space-xs: 20px;
+  --space-sm: 24px;
+  --space-md: 32px;
+  --space-lg: 48px;
+}
