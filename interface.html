@@ -145,7 +145,6 @@ body {
 .frame {
   position: relative;
   background: var(--col-frame);
-  padding: var(--space-sm);
   transform: scale(0);
   transform-origin: center center;
 }
@@ -155,8 +154,8 @@ body {
 .frame.square    { width: var(--span-3); aspect-ratio: 1 / 1; }
 
 .photo-mask {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: var(--space-sm);
   overflow: hidden;
   transform: scale(0);
   transform-origin: center center;
@@ -558,7 +557,7 @@ const canvasEl = document.getElementById('canvas');
 const mapArea = document.getElementById('mapArea');
 const cesiumContainer = document.getElementById('cesiumContainer');
 const infoEl = document.getElementById('info');
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.2';
 let currentScale = 1;
 
 function fitCanvas() {
