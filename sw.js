@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lord-street-v3';
+const CACHE_NAME = 'lord-street-v4';
 
 const PRECACHE = [
   'interface.html',
@@ -6,7 +6,7 @@ const PRECACHE = [
   'interface_ui/_resources/fonts/OPTIPermanent-Headline.otf',
   'lib/fonts/inter-latin.woff2',
   'lib/fonts/inter-latin-ext.woff2',
-  '_resources/logo_SouthportNow&Then.svg',
+  '_resources/logo_SouthportNow%26Then.svg',
   'manifest.json'
 ];
 
