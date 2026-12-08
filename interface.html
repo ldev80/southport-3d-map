@@ -75,6 +75,7 @@ body {
 #cesiumContainer {
   position: fixed;
   z-index: 0;
+  overflow: hidden;
   transition: filter 1.2s ease;
 }
 
@@ -383,7 +384,7 @@ body {
 
 /* ---- HOTSPOTS (positioned on body in viewport coords) ---- */
 .hotspot {
-  position: fixed;
+  position: absolute;
   transform: translate(-50%, -100%);
   cursor: pointer;
   pointer-events: auto;
@@ -484,12 +485,6 @@ body.detail-active .hotspot {
   z-index: 200;
   pointer-events: none;
 }
-#contentMask {
-  position: fixed;
-  z-index: 5;
-  background: var(--col-panel);
-  pointer-events: none;
-}
 #fullscreenBtn {
   position: fixed;
   top: 12px;
@@ -550,7 +545,6 @@ body.detail-active .hotspot {
 </div>
 
 <div class="info" id="info"></div>
-<div id="contentMask"></div>
 <button id="fullscreenBtn" aria-label="Fullscreen">&#x26F6;</button>
 
 <script>
@@ -578,12 +572,6 @@ function positionCesium() {
   cesiumContainer.style.top = rect.top + 'px';
   cesiumContainer.style.width = rect.width + 'px';
   cesiumContainer.style.height = rect.height + 'px';
-  const cRect = document.getElementById('content').getBoundingClientRect();
-  const mask = document.getElementById('contentMask');
-  mask.style.left = cRect.left + 'px';
-  mask.style.top = cRect.top + 'px';
-  mask.style.width = cRect.width + 'px';
-  mask.style.height = cRect.height + 'px';
 }
 
 fitCanvas();
@@ -780,7 +768,7 @@ function buildHotspots() {
       <div class="hotspot-stem"></div>
     `;
     el.addEventListener('click', () => onHotspotClick(b));
-    document.body.appendChild(el);
+    cesiumContainer.appendChild(el);
     hotspotElements.set(b.id, el);
     buildingCartesians.set(b.id, Cesium.Cartesian3.fromDegrees(b.lon, b.lat, b.altitude + MARKER_OFFSET));
   });
@@ -807,7 +795,6 @@ function resampleHeights() {
 
 function updateHotspotPositions() {
   resampleHeights();
-  const cesiumRect = cesiumContainer.getBoundingClientRect();
 
   BUILDINGS.forEach((b) => {
     const el = hotspotElements.get(b.id);
@@ -823,12 +810,9 @@ function updateHotspotPositions() {
     const dot = Cesium.Cartesian3.dot(viewer.camera.directionWC, toPin);
     if (dot < 0) { el.style.display = 'none'; return; }
 
-    const pinX = screen.x + cesiumRect.left;
-    const pinY = screen.y + cesiumRect.top;
-
     el.style.display = 'block';
-    el.style.left = pinX + 'px';
-    el.style.top = pinY + 'px';
+    el.style.left = screen.x + 'px';
+    el.style.top = screen.y + 'px';
   });
 }
 
