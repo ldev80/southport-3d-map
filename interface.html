@@ -186,6 +186,7 @@ body {
   text-transform: uppercase;
   color: var(--col-text);
   line-height: 0.75;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   width: max-content;
   transform-origin: left top;
@@ -214,6 +215,7 @@ body {
   font-size: var(--text-period);
   font-weight: 400;
   text-transform: uppercase;
+  letter-spacing: -0.02em;
   color: var(--col-text);
   line-height: 1;
   white-space: nowrap;
@@ -556,7 +558,7 @@ const canvasEl = document.getElementById('canvas');
 const mapArea = document.getElementById('mapArea');
 const cesiumContainer = document.getElementById('cesiumContainer');
 const infoEl = document.getElementById('info');
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 let currentScale = 1;
 
 function fitCanvas() {
