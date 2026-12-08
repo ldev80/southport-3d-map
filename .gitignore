@@ -11,6 +11,7 @@ interface_ui/_resources/fonts/*
 *.mov
 *.png
 !images/**/*.png
+!icon-*.png
 *.blend
 *.blend1
 blender-mcp-diagnosis.md
