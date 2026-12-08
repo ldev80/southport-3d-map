@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox: COMBINED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="_resources/tokens.css">
+<style>
+@font-face {
+  font-family: 'OPTIPermanent-Headline';
+  src: url('_resources/fonts/OPTIPermanent-Headline.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvas {
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  background: var(--col-bg);
+  position: relative;
+  transform-origin: center center;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* ---- CONTAINER_PHOTO ---- */
+.container-photo {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 var(--margin);
+  padding-bottom: var(--space-md);
+}
+
+.frame {
+  position: relative;
+  background: var(--col-frame);
+  padding: var(--space-sm);
+  transform: scale(0);
+  transform-origin: center center;
+}
+.frame.portrait  { width: var(--span-3); aspect-ratio: 4 / 5; }
+.frame.landscape { width: var(--span-4); aspect-ratio: 16 / 9; }
+.frame.square    { width: var(--span-3); aspect-ratio: 1 / 1; }
+
+.photo-mask {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: scale(0);
+  transform-origin: center center;
+}
+
+.photo-mask img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transform: scale(1);
+  transform-origin: center center;
+}
+
+/* ---- TITLE ---- */
+.title {
+  width: var(--canvas-w);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--col-text);
+  line-height: 0.75;
+  white-space: nowrap;
+  width: max-content;
+  transform-origin: left top;
+}
+
+.heading .letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(var(--space-lg));
+}
+
+.heading .letter.space {
+  width: 0.25em;
+}
+
+.container-built {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gutter);
+  opacity: 0;
+  transform: translateY(var(--space-lg));
+}
+
+.period {
+  font-family: var(--font-display);
+  font-size: var(--text-period);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--col-text);
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bar {
+  flex: 1;
+  background: var(--col-accent);
+}
+
+/* ---- CONTENT ---- */
+.content {
+  width: var(--canvas-w);
+  background: var(--col-panel);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.hl {
+  width: 100%;
+  height: 4px;
+  background: var(--col-accent);
+}
+
+.content-body {
+  display: flex;
+  gap: var(--gutter);
+  align-items: center;
+  flex: 1;
+}
+
+.container-logo {
+  width: var(--span-2);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container-logo img {
+  width: 50%;
+  height: auto;
+}
+
+.content-text {
+  width: var(--span-4);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+}
+
+.subheading {
+  font-family: var(--font-body);
+  font-size: var(--text-subheading);
+  font-weight: 400;
+  color: var(--col-text);
+  line-height: 1.2;
+}
+
+.description {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--col-text-secondary);
+  line-height: 1.4;
+}
+
+.caption {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: var(--col-text-tertiary);
+  line-height: 1.4;
+}
+
+.content-text .line {
+  display: block;
+  opacity: 0;
+  transform: translateY(var(--space-lg));
+}
+
+/* ---- Animations ---- */
+.active .frame {
+  animation: scale-in 333ms cubic-bezier(0, 0, 0.34, 1) forwards;
+}
+.active .photo-mask {
+  animation: scale-in 333ms cubic-bezier(0, 0, 0.34, 1) 100ms forwards;
+}
+.active .photo-mask img {
+  animation:
+    photo-fade 967ms linear 100ms forwards,
+    photo-scale 2067ms cubic-bezier(0, 0, 0.34, 1) 100ms forwards;
+}
+
+.active .letter {
+  animation: slide-in 200ms cubic-bezier(0.66, 0, 0.34, 1) forwards;
+}
+
+.active .container-built {
+  animation: slide-in 1000ms cubic-bezier(0, 0, 0.2, 1) forwards;
+}
+
+.active .content-text .line {
+  animation: slide-in 400ms cubic-bezier(0, 0, 0.34, 1) forwards;
+}
+
+@keyframes scale-in {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+@keyframes photo-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes photo-scale {
+  from { transform: scale(1); }
+  to   { transform: scale(1.05); }
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(var(--space-lg)); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Controls ---- */
+.controls {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 200;
+}
+.controls button {
+  font-family: var(--font-body);
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.controls button:hover {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+}
+
+.info {
+  position: fixed;
+  top: 16px;
+  left: 24px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  z-index: 200;
+}
+</style>
+</head>
+<body>
+
+<div class="canvas" id="canvas">
+  <div class="container-photo" id="containerPhoto">
+    <div class="frame" id="frame">
+      <div class="photo-mask">
+        <img id="photo" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <div class="title" id="title">
+    <div class="heading" id="heading"></div>
+    <div class="container-built" id="containerBuilt">
+      <div class="period" id="period"></div>
+      <div class="bar" id="bar"></div>
+    </div>
+  </div>
+
+  <div class="content" id="content">
+    <div class="hl"></div>
+    <div class="content-body">
+      <div class="container-logo">
+        <img src="_resources/logo_SouthportNow&amp;Then.svg" alt="Southport Then &amp; Now">
+      </div>
+      <div class="content-text" id="contentText"></div>
+    </div>
+    <div class="hl"></div>
+  </div>
+</div>
+
+<div class="info" id="info"></div>
+
+<div class="controls">
+  <button id="btnPlay">Play</button>
+  <button id="btnReset">Reset</button>
+  <button id="btnSwap">Swap Entry</button>
+</div>
+
+<script>
+const CANVAS_W = 1640;
+const CANVAS_H = 2360;
+const canvas = document.getElementById('canvas');
+const info = document.getElementById('info');
+
+function fitCanvas() {
+  const s = Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H);
+  canvas.style.transform = `scale(${s})`;
+  info.textContent = `${CANVAS_W}×${CANVAS_H} → ${Math.round(s * 100)}%`;
+}
+fitCanvas();
+window.addEventListener('resize', fitCanvas);
+
+const entries = [
+  {
+    heading: 'Cambridge Hall',
+    start: 1862, end: null,
+    photo: '_resources/1890_SouthportCirculatingLibrary.png',
+    subheading: 'A popular venue for public events and performances',
+    description: 'Built in 1873–74 and was designed by Maxwell and Tuke. It initially contained an assembly hall on the first floor. The foundation stone was laid by Princess Mary of Cambridge and the building was originally named after her.',
+    caption: 'Credit: V&A Collection'
+  },
+  {
+    heading: 'The Regal Cinema',
+    start: 1938, end: 1987,
+    photo: '_resources/CoronationHotel.png',
+    subheading: 'One of the finest examples of Art Deco cinema architecture',
+    description: 'The Regal Cinema opened in December 1938 and was designed by architect William R. Glen. The building featured a striking corner entrance on Lord Street with distinctive vertical fins and stepped parapet.',
+    caption: 'Credit: Southport Visiter Archive'
+  },
+];
+let idx = 0;
+
+const headingEl = document.getElementById('heading');
+const periodEl = document.getElementById('period');
+const barEl = document.getElementById('bar');
+const frameEl = document.getElementById('frame');
+const imgEl = document.getElementById('photo');
+const textEl = document.getElementById('contentText');
+
+function classify(w, h) {
+  const r = w / h;
+  if (r > 1.2) return 'landscape';
+  if (r < 0.85) return 'portrait';
+  return 'square';
+}
+
+function setupEntry(entry) {
+  // Photo
+  imgEl.src = entry.photo;
+  imgEl.onload = () => {
+    frameEl.classList.remove('portrait', 'landscape', 'square');
+    frameEl.classList.add(classify(imgEl.naturalWidth, imgEl.naturalHeight));
+  };
+
+  // Title
+  headingEl.innerHTML = '';
+  entry.heading.split('').forEach(ch => {
+    const span = document.createElement('span');
+    span.classList.add('letter');
+    if (ch === ' ') {
+      span.classList.add('space');
+      span.innerHTML = '&nbsp;';
+    } else {
+      span.textContent = ch;
+    }
+    headingEl.appendChild(span);
+  });
+
+  if (entry.end) {
+    periodEl.textContent = `${entry.start} — ${entry.end}`;
+  } else {
+    periodEl.textContent = `Built ${entry.start}`;
+  }
+
+  // Content
+  textEl.innerHTML = '';
+
+  const sub = document.createElement('span');
+  sub.className = 'line subheading';
+  sub.textContent = entry.subheading;
+  textEl.appendChild(sub);
+
+  entry.description.split('. ').forEach((sentence, i, arr) => {
+    const line = document.createElement('span');
+    line.className = 'line description';
+    line.textContent = sentence + (i < arr.length - 1 ? '.' : '');
+    textEl.appendChild(line);
+  });
+
+  const cap = document.createElement('span');
+  cap.className = 'line caption';
+  cap.textContent = entry.caption;
+  textEl.appendChild(cap);
+
+  // Scale heading + size bar after font loads
+  document.fonts.ready.then(() => {
+    headingEl.style.transform = `scaleX(${(CANVAS_W - 64) / headingEl.scrollWidth})`;
+
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = getComputedStyle(periodEl).font;
+    barEl.style.height = `${ctx.measureText(periodEl.textContent).actualBoundingBoxAscent}px`;
+  });
+}
+
+function play() {
+  canvas.classList.remove('active');
+  void canvas.offsetWidth;
+
+  // Letter stagger
+  const letters = headingEl.querySelectorAll('.letter');
+  const totalDuration = 1000;
+  const perLetter = 200;
+  const totalStagger = totalDuration - perLetter;
+  letters.forEach((el, i) => {
+    const delay = letters.length > 1 ? (i / (letters.length - 1)) * totalStagger : 0;
+    el.style.animationDelay = `${delay}ms`;
+  });
+
+  // Content line stagger
+  const lines = textEl.querySelectorAll('.line');
+  const lineSweep = 500;
+  const perLine = 400;
+  lines.forEach((el, i) => {
+    const delay = 1000 + (lines.length > 1 ? (i / (lines.length - 1)) * lineSweep : 0);
+    el.style.animationDelay = `${delay}ms`;
+  });
+
+  canvas.classList.add('active');
+}
+
+function reset() {
+  canvas.classList.remove('active');
+  headingEl.querySelectorAll('.letter').forEach(el => el.style.animationDelay = '');
+  textEl.querySelectorAll('.line').forEach(el => el.style.animationDelay = '');
+}
+
+document.getElementById('btnPlay').addEventListener('click', play);
+document.getElementById('btnReset').addEventListener('click', reset);
+document.getElementById('btnSwap').addEventListener('click', () => {
+  idx = (idx + 1) % entries.length;
+  reset();
+  setupEntry(entries[idx]);
+});
+
+setupEntry(entries[0]);
+</script>
+
+</body>
+</html>

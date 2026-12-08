@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox: TITLE</title>
+<link rel="stylesheet" href="_resources/tokens.css">
+<style>
+@font-face {
+  font-family: 'OPTIPermanent-Headline';
+  src: url('_resources/fonts/OPTIPermanent-Headline.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  overflow: hidden;
+  font-family: var(--font-display);
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvas {
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  background: var(--col-bg);
+  position: relative;
+  transform-origin: center center;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 300px;
+}
+
+/* ---- TITLE ---- */
+.title {
+  width: var(--canvas-w);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.heading {
+  font-size: var(--text-heading);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--col-text);
+  line-height: 0.75;
+  white-space: nowrap;
+  width: max-content;
+  transform-origin: left top;
+}
+
+.heading .letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(var(--space-lg));
+}
+
+.heading .letter.space {
+  width: 0.25em;
+}
+
+.container-built {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  opacity: 0;
+  transform: translateY(var(--space-lg));
+}
+
+.period {
+  font-size: var(--text-period);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--col-text);
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bar {
+  flex: 1;
+  background: var(--col-accent);
+}
+
+/* ---- Animations ---- */
+.title.active .letter {
+  animation: letter-in 200ms cubic-bezier(0.66, 0, 0.34, 1) forwards;
+}
+
+.title.active .container-built {
+  animation: built-in 1000ms cubic-bezier(0, 0, 0.2, 1) forwards;
+}
+
+@keyframes letter-in {
+  from { opacity: 0; transform: translateY(48px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes built-in {
+  from { opacity: 0; transform: translateY(48px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Controls ---- */
+.controls {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 200;
+}
+.controls button {
+  font-family: 'Jost', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.controls button:hover {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+}
+
+.info {
+  position: fixed;
+  top: 16px;
+  left: 24px;
+  font-family: 'Jost', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  z-index: 200;
+}
+</style>
+</head>
+<body>
+
+<div class="canvas" id="canvas">
+  <div class="title" id="title">
+    <div class="heading" id="heading"></div>
+    <div class="container-built" id="containerBuilt">
+      <div class="period" id="period"></div>
+      <div class="bar"></div>
+    </div>
+  </div>
+</div>
+
+<div class="info" id="info"></div>
+
+<div class="controls">
+  <button id="btnPlay">Play</button>
+  <button id="btnReset">Reset</button>
+  <button id="btnSwap">Swap Entry</button>
+</div>
+
+<script>
+const CANVAS_W = 1640;
+const CANVAS_H = 2360;
+const canvas = document.getElementById('canvas');
+const info = document.getElementById('info');
+
+function fitCanvas() {
+  const scaleX = window.innerWidth / CANVAS_W;
+  const scaleY = window.innerHeight / CANVAS_H;
+  const s = Math.min(scaleX, scaleY);
+  canvas.style.transform = `scale(${s})`;
+  info.textContent = `1640×2360 → ${Math.round(s * 100)}%`;
+}
+fitCanvas();
+window.addEventListener('resize', fitCanvas);
+
+const entries = [
+  { heading: 'Cambridge Hall', start: 1862, end: null },
+  { heading: 'Garrick Theatre', start: 1932, end: 1987 },
+  { heading: 'Scarisbrick Hotel', start: 1848, end: null },
+  { heading: 'The Regal Cinema', start: 1938, end: 1987 },
+];
+let idx = 0;
+
+const titleEl = document.getElementById('title');
+const headingEl = document.getElementById('heading');
+const periodEl = document.getElementById('period');
+const builtEl = document.getElementById('containerBuilt');
+
+function setupEntry(entry) {
+  headingEl.innerHTML = '';
+  const letters = entry.heading.split('');
+  letters.forEach(ch => {
+    const span = document.createElement('span');
+    span.classList.add('letter');
+    if (ch === ' ') {
+      span.classList.add('space');
+      span.innerHTML = '&nbsp;';
+    } else {
+      span.textContent = ch;
+    }
+    headingEl.appendChild(span);
+  });
+
+  if (entry.end) {
+    periodEl.textContent = `${entry.start} — ${entry.end}`;
+  } else {
+    periodEl.textContent = `Built ${entry.start}`;
+  }
+
+  document.fonts.ready.then(() => {
+    scaleHeading();
+    sizeBar();
+  });
+}
+
+function scaleHeading() {
+  headingEl.style.transform = `scaleX(${(CANVAS_W - 64) / headingEl.scrollWidth})`;
+}
+
+function sizeBar() {
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = getComputedStyle(periodEl).font;
+  const bar = document.querySelector('.bar');
+  bar.style.height = `${ctx.measureText(periodEl.textContent).actualBoundingBoxAscent}px`;
+}
+
+function play() {
+  titleEl.classList.remove('active');
+  void titleEl.offsetWidth;
+
+  const letters = headingEl.querySelectorAll('.letter');
+  const totalDuration = 1000;
+  const perLetter = 200;
+  const totalStagger = totalDuration - perLetter;
+  const count = letters.length;
+
+  letters.forEach((el, i) => {
+    const delay = count > 1 ? (i / (count - 1)) * totalStagger : 0;
+    el.style.animationDelay = `${delay}ms`;
+  });
+
+  builtEl.style.animationDelay = '0ms';
+
+  titleEl.classList.add('active');
+}
+
+function reset() {
+  titleEl.classList.remove('active');
+  headingEl.querySelectorAll('.letter').forEach(el => {
+    el.style.animationDelay = '';
+  });
+}
+
+document.getElementById('btnPlay').addEventListener('click', play);
+document.getElementById('btnReset').addEventListener('click', reset);
+document.getElementById('btnSwap').addEventListener('click', () => {
+  idx = (idx + 1) % entries.length;
+  reset();
+  setupEntry(entries[idx]);
+});
+
+setupEntry(entries[0]);
+</script>
+
+</body>
+</html>

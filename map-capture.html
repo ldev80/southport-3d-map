@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Map Capture — Lord Street Bounds</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #1a1611;
+    --paper: #f6eadd;
+    --accent: #c9a96e;
+    --muted: #8a7e6a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg);
+    color: var(--paper);
+    font-family: 'Jost', sans-serif;
+  }
+
+  #map {
+    position: absolute;
+    top: 60px; bottom: 0; left: 0; right: 300px;
+    z-index: 1;
+  }
+
+  /* ---- Sidebar ---- */
+  #sidebar {
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 300px;
+    background: #222019;
+    padding: 20px;
+    z-index: 10;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  #sidebar h2 {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .coord-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 4px 0;
+  }
+
+  .coord-row span:last-child {
+    color: var(--paper);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 14px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 4px;
+    font-family: 'Jost', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .btn-primary:hover { background: #d4b574; }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    color: var(--paper);
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.14); }
+
+  /* Layer selector */
+  .layer-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .layer-option.active { color: var(--paper); }
+
+  .layer-option input { accent-color: var(--accent); }
+
+  /* Top bar */
+  #topbar {
+    position: absolute;
+    top: 0; left: 0; right: 300px;
+    height: 60px;
+    background: #222019;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    z-index: 5;
+    gap: 20px;
+  }
+
+  #topbar h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--paper);
+  }
+
+  #topbar .dims {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* Status message */
+  #status {
+    font-size: 11px;
+    color: var(--accent);
+    min-height: 16px;
+  }
+
+  .note {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Hide Leaflet attribution for clean capture */
+  .leaflet-control-attribution { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <h1>Map Capture</h1>
+  <span class="dims" id="dimsLabel">1188m × 1447m — for Lord Street 3D map</span>
+</div>
+
+<div id="map"></div>
+
+<div id="sidebar">
+  <div>
+    <h2>Bounds</h2>
+    <div class="coord-row"><span>South-West</span><span>53.6425, -3.0150</span></div>
+    <div class="coord-row"><span>North-East</span><span>53.6555, -2.9970</span></div>
+    <div class="coord-row"><span>Origin (0,0)</span><span>53.6480, -3.0060</span></div>
+  </div>
+
+  <div class="section">
+    <h2>Tile Layer</h2>
+    <label class="layer-option active" data-layer="osm">
+      <input type="radio" name="layer" value="osm" checked> OpenStreetMap
+    </label>
+    <label class="layer-option" data-layer="satellite">
+      <input type="radio" name="layer" value="satellite"> Satellite (ESRI)
+    </label>
+    <label class="layer-option" data-layer="toner">
+      <input type="radio" name="layer" value="toner"> Toner (B&W)
+    </label>
+    <label class="layer-option" data-layer="terrain">
+      <input type="radio" name="layer" value="terrain"> Terrain
+    </label>
+  </div>
+
+  <div class="section">
+    <h2>Markers</h2>
+    <label class="layer-option active">
+      <input type="checkbox" id="toggleMarkers" checked> Show building positions
+    </label>
+    <label class="layer-option">
+      <input type="checkbox" id="toggleOrigin" checked> Show origin point
+    </label>
+  </div>
+
+  <div class="section">
+    <h2>Download</h2>
+    <p class="note">Downloads the map area as a PNG. Hide markers first if you want a clean texture for Blender.</p>
+    <br>
+    <button class="btn btn-primary" id="btnDownload">Download PNG</button>
+    <div id="status"></div>
+  </div>
+
+  <div class="section">
+    <h2>Blender Setup</h2>
+    <p class="note">
+      1. Create a Plane<br>
+      2. Scale to 1188 × 1447 (X × Y)<br>
+      3. Move to X=0, Y=111.3, Z=0<br>
+      4. Apply downloaded PNG as texture<br>
+      5. UV unwrap (Project from View, top-down)<br>
+      6. Export as .glb → drop into prototype
+    </p>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// BOUNDS
+// ============================================================================
+const SW = [53.6425, -3.0150];
+const NE = [53.6555, -2.9970];
+const ORIGIN = [53.6480, -3.0060];
+
+const bounds = L.latLngBounds(SW, NE);
+
+// ============================================================================
+// MAP
+// ============================================================================
+const map = L.map('map', {
+  zoomControl: true,
+  attributionControl: false,
+  maxBounds: bounds.pad(0.1),
+  minZoom: 14,
+  maxZoom: 19
+});
+
+map.fitBounds(bounds);
+
+// ============================================================================
+// TILE LAYERS
+// ============================================================================
+const tileLayers = {
+  osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19
+  }),
+  satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19
+  }),
+  toner: L.tileLayer('https://tiles.stadiamaps.com/tiles/stamen_toner/{z}/{x}/{y}.png', {
+    maxZoom: 18
+  }),
+  terrain: L.tileLayer('https://tiles.stadiamaps.com/tiles/stamen_terrain/{z}/{x}/{y}.png', {
+    maxZoom: 18
+  })
+};
+
+let activeLayer = tileLayers.osm;
+activeLayer.addTo(map);
+
+document.querySelectorAll('input[name="layer"]').forEach(radio => {
+  radio.addEventListener('change', (e) => {
+    map.removeLayer(activeLayer);
+    activeLayer = tileLayers[e.target.value];
+    activeLayer.addTo(map);
+
+    document.querySelectorAll('.layer-option[data-layer]').forEach(el => {
+      el.classList.toggle('active', el.dataset.layer === e.target.value);
+    });
+  });
+});
+
+// ============================================================================
+// BOUNDS RECTANGLE
+// ============================================================================
+const boundsRect = L.rectangle(bounds, {
+  color: '#c9a96e',
+  weight: 2,
+  fill: false,
+  dashArray: '6,4'
+}).addTo(map);
+
+// ============================================================================
+// BUILDING MARKERS
+// ============================================================================
+const BUILDINGS = [
+  { name: 'Wellington Terrace', lat: 53.64438316, lon: -3.011374476 },
+  { name: 'Regal Cinema', lat: 53.6446901, lon: -3.010693379 },
+  { name: 'Lord St Railway Station', lat: 53.64493891, lon: -3.012235937 },
+  { name: 'Opera House', lat: 53.64535053, lon: -3.011828719 },
+  { name: 'Empire Picture Theatre', lat: 53.64571077, lon: -3.011001364 },
+  { name: 'Picturedrome', lat: 53.64603635, lon: -3.008331168 },
+  { name: 'Picture Palace', lat: 53.646606, lon: -3.007261523 },
+  { name: 'Atkinson Library', lat: 53.64697254, lon: -3.00640958 },
+  { name: 'Cambridge Hall', lat: 53.64725706, lon: -3.005923232 },
+  { name: 'Scarisbrick Avenue', lat: 53.64739865, lon: -3.007569652 },
+  { name: 'Town Hall', lat: 53.64752969, lon: -3.005535763 },
+  { name: 'Scarisbrick Hotel', lat: 53.64758293, lon: -3.007527607 },
+  { name: 'Christ Church', lat: 53.64780844, lon: -3.00505313 },
+  { name: 'Palais Du Danse', lat: 53.64804885, lon: -3.004611233 },
+  { name: 'Broadbents', lat: 53.64823059, lon: -3.006280169 },
+  { name: 'Leyland Arcade', lat: 53.64837409, lon: -3.006061505 },
+  { name: 'London Square', lat: 53.64870479, lon: -3.004313449 },
+  { name: 'Palladium', lat: 53.64922832, lon: -3.002357338 },
+  { name: 'Grand Cinema', lat: 53.65115946, lon: -2.999604201 },
+  { name: 'Market Hall', lat: 53.64624526, lon: -3.006482641 },
+  { name: 'Congregational Church', lat: 53.64651066, lon: -3.005887723 },
+  { name: 'Barret & Birtwhistle', lat: 53.64700045, lon: -3.004736051 },
+  { name: 'Marks & Spencers', lat: 53.64731836, lon: -3.004235049 },
+  { name: 'Chapel St Station', lat: 53.64708801, lon: -3.003943531 },
+  { name: 'Winter Gardens', lat: 53.64660163, lon: -3.011992472 },
+  { name: 'Royal Hotel', lat: 53.64702913, lon: -3.010877587 },
+  { name: 'Windmill', lat: 53.652025082443096, lon: -3.006254494 },
+  { name: 'Victoria Hotel', lat: 53.64992015, lon: -3.007092259 },
+  { name: 'Southport Pier', lat: 53.65058814, lon: -3.008206203 },
+  { name: 'Convalescent Home', lat: 53.65384404, lon: -3.003094435 },
+];
+
+const markerIcon = L.divIcon({
+  className: '',
+  html: '<div style="width:10px;height:10px;background:#c9a96e;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,0.5);"></div>',
+  iconSize: [10, 10],
+  iconAnchor: [5, 5]
+});
+
+const markerLayer = L.layerGroup();
+BUILDINGS.forEach(b => {
+  L.marker([b.lat, b.lon], { icon: markerIcon })
+    .bindTooltip(b.name, { direction: 'top', offset: [0, -8] })
+    .addTo(markerLayer);
+});
+markerLayer.addTo(map);
+
+// Origin marker
+const originIcon = L.divIcon({
+  className: '',
+  html: '<div style="width:14px;height:14px;background:transparent;border:3px solid #ff4444;border-radius:50;position:relative;"><div style="position:absolute;top:3px;left:3px;width:4px;height:4px;background:#ff4444;border-radius:50%;"></div></div>',
+  iconSize: [14, 14],
+  iconAnchor: [7, 7]
+});
+
+const originMarker = L.marker(ORIGIN, { icon: originIcon })
+  .bindTooltip('Origin (0,0,0)', { direction: 'top', offset: [0, -10] })
+  .addTo(map);
+
+// Toggle markers
+document.getElementById('toggleMarkers').addEventListener('change', (e) => {
+  if (e.target.checked) markerLayer.addTo(map);
+  else map.removeLayer(markerLayer);
+});
+
+document.getElementById('toggleOrigin').addEventListener('change', (e) => {
+  if (e.target.checked) originMarker.addTo(map);
+  else map.removeLayer(originMarker);
+});
+
+// ============================================================================
+// DOWNLOAD
+// ============================================================================
+document.getElementById('btnDownload').addEventListener('click', async () => {
+  const status = document.getElementById('status');
+  status.textContent = 'Rendering…';
+
+  // Fit to exact bounds before capture
+  map.fitBounds(bounds, { animate: false, padding: [0, 0] });
+  await new Promise(r => setTimeout(r, 1500));
+
+  // Work out the pixel rectangle of the bounds within the map container
+  const swPoint = map.latLngToContainerPoint(SW);
+  const nePoint = map.latLngToContainerPoint(NE);
+
+  const cropX = Math.round(nePoint.x < swPoint.x ? nePoint.x : swPoint.x);  // left (west)
+  const cropY = Math.round(nePoint.y < swPoint.y ? nePoint.y : swPoint.y);   // top (north)
+  const cropW = Math.round(Math.abs(nePoint.x - swPoint.x));
+  const cropH = Math.round(Math.abs(nePoint.y - swPoint.y));
+
+  console.log(`Crop region: x=${cropX}, y=${cropY}, w=${cropW}, h=${cropH}`);
+  console.log(`Aspect ratio: ${(cropW/cropH).toFixed(4)} (expected: ${(1188/1447).toFixed(4)})`);
+
+  const mapEl = document.getElementById('map');
+
+  try {
+    const fullCanvas = await html2canvas(mapEl, {
+      useCORS: true,
+      allowTaint: true,
+      scale: 2,
+      backgroundColor: null
+    });
+
+    // Crop to just the bounds area
+    const scale = 2;
+    const cropped = document.createElement('canvas');
+    cropped.width = cropW * scale;
+    cropped.height = cropH * scale;
+    const ctx = cropped.getContext('2d');
+    ctx.drawImage(fullCanvas,
+      cropX * scale, cropY * scale, cropW * scale, cropH * scale,
+      0, 0, cropW * scale, cropH * scale
+    );
+
+    const link = document.createElement('a');
+    link.download = 'lord-street-map.png';
+    link.href = cropped.toDataURL('image/png');
+    link.click();
+    status.textContent = `Downloaded! (${cropped.width}×${cropped.height}px, cropped to bounds)`;
+  } catch (err) {
+    status.textContent = 'Download failed — use screenshot instead';
+    console.error(err);
+  }
+});
+</script>
+</body>
+</html>

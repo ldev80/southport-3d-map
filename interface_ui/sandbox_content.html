@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox: CONTENT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="_resources/tokens.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvas {
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  background: var(--col-bg);
+  position: relative;
+  transform-origin: center center;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* ---- CONTENT ---- */
+.content {
+  width: var(--canvas-w);
+  background: var(--col-panel);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.hl {
+  width: 100%;
+  height: 4px;
+  background: var(--col-accent);
+}
+
+.content-body {
+  display: flex;
+  gap: var(--gutter);
+  align-items: center;
+  flex: 1;
+}
+
+.container-logo {
+  width: var(--span-2);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.container-logo img {
+  width: 50%;
+  height: auto;
+}
+
+.content-text {
+  width: var(--span-4);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+}
+
+.subheading {
+  font-family: var(--font-body);
+  font-size: var(--text-subheading);
+  font-weight: 400;
+  color: var(--col-text);
+  line-height: 1.2;
+}
+
+.description {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--col-text-secondary);
+  line-height: 1.4;
+}
+
+.caption {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: var(--col-text-tertiary);
+  line-height: 1.4;
+}
+
+/* ---- Line animation ---- */
+.content-text .line {
+  display: block;
+  opacity: 0;
+  transform: translateY(var(--space-lg));
+}
+
+.content.active .line {
+  animation: line-in 400ms cubic-bezier(0, 0, 0.34, 1) forwards;
+}
+
+@keyframes line-in {
+  from { opacity: 0; transform: translateY(var(--space-lg)); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Controls ---- */
+.controls {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 200;
+}
+.controls button {
+  font-family: var(--font-body);
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.controls button:hover {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+}
+
+.info {
+  position: fixed;
+  top: 16px;
+  left: 24px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  z-index: 200;
+}
+</style>
+</head>
+<body>
+
+<div class="canvas" id="canvas">
+  <div class="content" id="content">
+    <div class="hl"></div>
+    <div class="content-body">
+      <div class="container-logo">
+        <img src="_resources/logo_SouthportNow&amp;Then.svg" alt="Southport Then &amp; Now">
+      </div>
+      <div class="content-text" id="contentText"></div>
+    </div>
+    <div class="hl"></div>
+  </div>
+</div>
+
+<div class="info" id="info"></div>
+
+<div class="controls">
+  <button id="btnPlay">Play</button>
+  <button id="btnReset">Reset</button>
+  <button id="btnSwap">Swap Entry</button>
+</div>
+
+<script>
+const CANVAS_W = 1640;
+const CANVAS_H = 2360;
+const canvas = document.getElementById('canvas');
+const info = document.getElementById('info');
+
+function fitCanvas() {
+  const s = Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H);
+  canvas.style.transform = `scale(${s})`;
+  info.textContent = `${CANVAS_W}×${CANVAS_H} → ${Math.round(s * 100)}%`;
+}
+fitCanvas();
+window.addEventListener('resize', fitCanvas);
+
+const entries = [
+  {
+    subheading: 'A popular venue for public events and performances',
+    description: 'Built in 1873–74 and was designed by Maxwell and Tuke. It initially contained an assembly hall on the first floor. The foundation stone was laid by Princess Mary of Cambridge and the building was originally named after her.',
+    caption: 'Credit: V&A Collection'
+  },
+  {
+    subheading: 'One of the finest examples of Art Deco cinema architecture',
+    description: 'The Regal Cinema opened in December 1938 and was designed by architect William R. Glen. The building featured a striking corner entrance on Lord Street with distinctive vertical fins and stepped parapet.',
+    caption: 'Credit: Southport Visiter Archive'
+  },
+];
+let idx = 0;
+
+const contentEl = document.getElementById('content');
+const textEl = document.getElementById('contentText');
+
+function setupEntry(entry) {
+  textEl.innerHTML = '';
+
+  const sub = document.createElement('span');
+  sub.className = 'line subheading';
+  sub.textContent = entry.subheading;
+  textEl.appendChild(sub);
+
+  entry.description.split('. ').forEach((sentence, i, arr) => {
+    const line = document.createElement('span');
+    line.className = 'line description';
+    line.textContent = sentence + (i < arr.length - 1 ? '.' : '');
+    textEl.appendChild(line);
+  });
+
+  const cap = document.createElement('span');
+  cap.className = 'line caption';
+  cap.textContent = entry.caption;
+  textEl.appendChild(cap);
+}
+
+function play() {
+  contentEl.classList.remove('active');
+  void contentEl.offsetWidth;
+
+  const lines = textEl.querySelectorAll('.line');
+  const totalSweep = 500;
+  const perLine = 400;
+  const count = lines.length;
+
+  lines.forEach((el, i) => {
+    const delay = count > 1 ? (i / (count - 1)) * totalSweep : 0;
+    el.style.animationDelay = `${delay}ms`;
+  });
+
+  contentEl.classList.add('active');
+}
+
+function reset() {
+  contentEl.classList.remove('active');
+  textEl.querySelectorAll('.line').forEach(el => {
+    el.style.animationDelay = '';
+  });
+}
+
+document.getElementById('btnPlay').addEventListener('click', play);
+document.getElementById('btnReset').addEventListener('click', reset);
+document.getElementById('btnSwap').addEventListener('click', () => {
+  idx = (idx + 1) % entries.length;
+  reset();
+  setupEntry(entries[idx]);
+});
+
+setupEntry(entries[0]);
+</script>
+
+</body>
+</html>

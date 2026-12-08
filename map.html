@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lord Street, Southport</title>
+
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.140/Build/Cesium/Cesium.js"></script>
+<link href="https://cesium.com/downloads/cesiumjs/releases/1.140/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #1a1611;
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #cesiumContainer {
+    position: absolute;
+    inset: 0;
+    filter: grayscale(1) sepia(0.35) hue-rotate(185deg) saturate(0.7) contrast(1.1) brightness(0.9);
+    transition: filter 1.4s ease;
+  }
+
+  #cesiumContainer.full-colour {
+    filter: none;
+  }
+
+  .cesium-viewer-toolbar,
+  .cesium-viewer-animationContainer,
+  .cesium-viewer-timelineContainer,
+  .cesium-viewer-bottom { display: none !important; }
+  .cesium-widget-credits {
+    color: rgba(255, 255, 255, 0.7) !important;
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif !important;
+    font-size: 10px !important;
+  }
+
+  /* ---- Hotspot pins ---- */
+  .hotspot {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 5;
+    transition: transform 0.2s cubic-bezier(.2,.8,.2,1);
+    will-change: transform;
+  }
+
+  .hotspot:hover { transform: translate(-50%, -100%) scale(1.08); }
+
+  .hotspot-thumb {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #fff;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .hotspot:hover .hotspot-thumb {
+    border-color: #fff;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.5), 0 0 0 4px rgba(255, 255, 255, 0.3);
+  }
+
+  .hotspot-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hotspot-stem {
+    width: 3px;
+    height: 16px;
+    background: #000;
+    margin: 0 auto;
+  }
+
+  .hotspot.no-photo .hotspot-thumb {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #fff;
+    background: #000;
+  }
+  .hotspot.no-photo .hotspot-thumb img { display: none; }
+  .hotspot.no-photo .hotspot-stem { height: 10px; width: 3px; }
+  .hotspot.no-photo .hotspot-pulse { display: none; }
+
+  .hotspot-pulse {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translate(-50%, 0);
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    opacity: 0;
+    animation: pulse 2.4s ease-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes pulse {
+    0% { transform: translate(-50%, 0) scale(0.8); opacity: 0.7; }
+    100% { transform: translate(-50%, 0) scale(2.2); opacity: 0; }
+  }
+
+  /* ---- Photo lightbox ---- */
+  .photo-viewer {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: rgba(0, 0, 0, 0.75);
+    padding: 32px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+
+  .photo-viewer.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  body.viewer-active .hotspot {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .viewer-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 40px; height: 40px;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    cursor: pointer;
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    font-size: 22px;
+    line-height: 1;
+    z-index: 20;
+    transition: background 0.15s ease;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .viewer-close.visible { display: flex; }
+  .viewer-close:hover { background: rgba(255,255,255,0.25); }
+
+  .viewer-header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .viewer-name {
+    font-weight: 500;
+    font-size: 1.5rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .viewer-date-range {
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.5em;
+    color: #fff;
+  }
+
+  .photo-viewer img {
+    max-width: calc(100% - 32px);
+    max-height: 50vh;
+    display: block;
+    border: 8px solid #fff;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  }
+
+  .viewer-date {
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.5em;
+    color: #fff;
+  }
+
+  /* ---- Era selector ---- */
+  .era-selector {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    gap: 32px;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 100px;
+    padding: 12px 24px;
+  }
+
+  .era-btn {
+    padding: 10px 18px;
+    background: transparent;
+    border: none;
+    border-radius: 100px;
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.7);
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .era-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+  .era-btn.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+  }
+
+  /* ---- Loader ---- */
+  .loader {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1a1611;
+    color: #f6eadd;
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    font-style: italic;
+    font-size: 22px;
+    letter-spacing: 0.05em;
+  }
+
+  .loader.hidden { display: none; }
+
+  /* ---- Mobile ---- */
+  @media (max-width: 768px) {
+    .hotspot-thumb { width: 64px; height: 64px; }
+    .hotspot-pulse { width: 64px; height: 64px; }
+    .hotspot.no-photo .hotspot-thumb { width: 16px; height: 16px; }
+    .viewer-close { top: 12px; right: 12px; }
+    .viewer-name { font-size: 1.1rem; letter-spacing: 0.3em; }
+    .viewer-date-range { font-size: 0.8rem; letter-spacing: 0.3em; }
+    .viewer-date { font-size: 0.8rem; letter-spacing: 0.3em; }
+    .era-selector { bottom: 16px; gap: 12px; padding: 8px 16px; }
+    .era-btn { padding: 6px 10px; font-size: 10px; letter-spacing: 0.15em; }
+    .photo-viewer { padding: 24px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">Approaching Southport…</div>
+
+<div id="cesiumContainer"></div>
+
+<div class="photo-viewer" id="photoViewer">
+  <div class="viewer-header">
+    <span class="viewer-name" id="viewerName"></span>
+    <span class="viewer-date-range" id="viewerDateRange"></span>
+  </div>
+  <img id="viewerImg" src="" alt="">
+  <div class="viewer-footer">
+    <span class="viewer-date" id="viewerDate"></span>
+  </div>
+</div>
+
+<button class="viewer-close" id="viewerClose" aria-label="Close">&times;</button>
+
+<div class="era-selector" id="eraSelector">
+  <button class="era-btn" data-era="0">1800–1915</button>
+  <button class="era-btn active" data-era="1">1916–1929</button>
+  <button class="era-btn" data-era="2">1930–1969</button>
+  <button class="era-btn" data-era="3">1970–1989</button>
+</div>
+
+<script>
+const BUILDINGS = [
+  {
+    id: 'wellington-terrace', name: 'Wellington Terrace',
+    lat: 53.64438316, lon: -3.011374476, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Wellington Terrace', start: null, end: null, photos: [
+        { url: 'images/LordSt/Wellington Terrace/1880.webp', year: 1880 }
+      ]}
+    ]
+  },
+  {
+    id: 'regal-cinema', name: 'Regal Cinema',
+    lat: 53.6446901, lon: -3.010693379, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Regal Cinema', start: 1938, end: 1962, photos: [
+        { url: 'images/LordSt/Regal Cinema/1938.png', year: 1938 },
+        { url: 'images/LordSt/Regal Cinema/1945.webp', year: 1945 },
+        { url: 'images/LordSt/Regal Cinema/1950.jpg', year: 1950 },
+        { url: 'images/LordSt/Regal Cinema/1952.jpg', year: 1952 }
+      ]},
+      { name: 'ABC Cinema', start: 1962, end: 1987, photos: [
+        { url: 'images/LordSt/Regal Cinema/1979.jpeg', year: 1979 }
+      ]}
+    ]
+  },
+  {
+    id: 'lord-st-station', name: 'Lord St Railway Station',
+    lat: 53.64493891, lon: -3.012235937, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Lord St Railway Station', start: 1884, end: 1959, photos: [
+        { url: 'images/LordSt/Lord St Railway Station/1930.jpg', year: 1930 }
+      ]}
+    ]
+  },
+  {
+    id: 'opera-house', name: 'Opera House',
+    lat: 53.64535053, lon: -3.011828719, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Opera House', start: 1891, end: 1929, photos: [
+        { url: 'images/LordSt/Opera House/1920.jpg', year: 1920 },
+        { url: 'images/LordSt/Opera House/1929.jpg', year: 1929 },
+        { url: 'images/LordSt/Opera House/1929.png', year: 1929 }
+      ]},
+      { name: 'Garrick Theatre', start: 1930, end: 1962, photos: [] },
+      { name: 'Essoldo Bingo Hall', start: 1963, end: 1984, photos: [] },
+      { name: 'Top Rank Bingo', start: 1984, end: 2020, photos: [] }
+    ]
+  },
+  {
+    id: 'empire-theatre', name: 'Empire Picture Theatre',
+    lat: 53.64571077, lon: -3.011001364, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Empire Picture Theatre', start: 1908, end: 1921, photos: [] },
+      { name: 'Scala', start: 1921, end: 1962, photos: [
+        { url: 'images/LordSt/Scala/1940.avif', year: 1940 }
+      ]}
+    ]
+  },
+  {
+    id: 'picturedrome', name: 'Picturedrome',
+    lat: 53.64603635, lon: -3.008331168, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Picturedrome', start: 1910, end: 1933, photos: [
+        { url: 'images/LordSt/Picturedrome/1910.jpg', year: 1910 }
+      ]},
+      { name: 'Forum Cinema', start: 1933, end: 1957, photos: [] }
+    ]
+  },
+  {
+    id: 'picture-palace', name: 'Picture Palace',
+    lat: 53.646606, lon: -3.007261523, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Picture Palace', start: 1911, end: 1929, photos: [] },
+      { name: 'Palace Cinema', start: 1930, end: 1971, photos: [
+        { url: 'images/LordSt/Picture Palace/1930.jpg', year: 1930 }
+      ]},
+      { name: 'Classic Cinema', start: 1972, end: 2003, photos: [
+        { url: 'images/LordSt/Picture Palace/2002.jpg', year: 2002 }
+      ]}
+    ]
+  },
+  {
+    id: 'atkinson-library', name: 'Atkinson Library',
+    lat: 53.64697254, lon: -3.00640958, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Atkinson Library', start: null, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'cambridge-hall', name: 'Cambridge Hall',
+    lat: 53.64725706, lon: -3.005923232, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Cambridge Hall', start: null, end: null, photos: [
+        { url: 'images/LordSt/Cambridge Hall/1900.jpg', year: 1900 },
+        { url: 'images/LordSt/Cambridge Hall/1913.jpg', year: 1913 }
+      ]}
+    ]
+  },
+  {
+    id: 'scarisbrick-avenue', name: 'Scarisbrick Avenue',
+    lat: 53.64739865, lon: -3.007569652, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Scarisbrick Avenue', start: null, end: null, photos: [
+        { url: 'images/LordSt/Scarisbrick Avenue/1888.jpeg', year: 1888 },
+        { url: 'images/LordSt/Scarisbrick Avenue/1900.jpg', year: 1900 }
+      ]}
+    ]
+  },
+  {
+    id: 'town-hall', name: 'Town Hall',
+    lat: 53.64752969, lon: -3.005535763, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Town Hall', start: null, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'scarisbrick-hotel', name: 'Scarisbrick Hotel',
+    lat: 53.64758293, lon: -3.007527607, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Scarisbrick Hotel', start: null, end: null, photos: [
+        { url: 'images/LordSt/Scarisbrick Hotel/1860.png', year: 1860 },
+        { url: 'images/LordSt/Scarisbrick Hotel/1890.avif', year: 1890 },
+        { url: 'images/LordSt/Scarisbrick Hotel/1950.png', year: 1950 }
+      ]}
+    ]
+  },
+  {
+    id: 'christ-church', name: 'Christ Church',
+    lat: 53.64780844, lon: -3.00505313, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Christ Church', start: null, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'palais-du-danse', name: 'Palais Du Danse',
+    lat: 53.64804885, lon: -3.004611233, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Palais Du Danse', start: 1925, end: 1929, photos: [
+        { url: 'images/LordSt/Palais De Danse/1925.jpg', year: 1925 }
+      ]},
+      { name: 'Trocadero Cinema', start: 1930, end: 1960, photos: [
+        { url: 'images/LordSt/Palais De Danse/1930.jpeg', year: 1930 }
+      ]},
+      { name: 'Woolworth', start: 1960, end: 2008, photos: [] }
+    ]
+  },
+  {
+    id: 'broadbents', name: 'Broadbents',
+    lat: 53.64823059, lon: -3.006280169, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Broadbents', start: null, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'leyland-arcade', name: 'Leyland Arcade',
+    lat: 53.64837409, lon: -3.006061505, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Leyland Arcade', start: 1898, end: null, photos: [
+        { url: 'images/LordSt/Leyland Arcade/1910.avif', year: 1910 }
+      ]},
+      { name: 'Burton Arcade', start: null, end: null, photos: [] },
+      { name: 'Wayfarers Arcade', start: null, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'london-square', name: 'London Square',
+    lat: 53.64870479, lon: -3.004313449, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'London Square', start: null, end: 1922, photos: [
+        { url: 'images/LordSt/London Square/1900.jpg', year: 1900 },
+        { url: 'images/LordSt/London Square/1910.jpg', year: 1910 }
+      ]},
+      { name: 'Southport War Memorial', start: 1923, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'palladium', name: 'Palladium',
+    lat: 53.64922832, lon: -3.002357338, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Palladium', start: 1914, end: 1949, photos: [
+        { url: 'images/LordSt/Palladium/1914.jpg', year: 1914 },
+        { url: 'images/LordSt/Palladium/1930.jpg', year: 1930 }
+      ]},
+      { name: 'Gaumont', start: 1950, end: 1961, photos: [] },
+      { name: 'Odeon Cinema', start: 1962, end: 1979, photos: [
+        { url: 'images/LordSt/Palladium/1970.webp', year: 1970 },
+        { url: 'images/LordSt/Palladium/1979.jpeg', year: 1979 },
+        { url: 'images/LordSt/Palladium/1980.jpg', year: 1980 }
+      ]}
+    ]
+  },
+  {
+    id: 'grand-cinema', name: 'Grand Cinema',
+    lat: 53.65115946, lon: -2.999604201, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Grand Cinema', start: 1923, end: 1966, photos: [
+        { url: 'images/LordSt/Grand Cinema/1938.jpg', year: 1938 }
+      ]},
+      { name: 'Grand Casino', start: 1967, end: 2007, photos: [] }
+    ]
+  },
+  {
+    id: 'market-hall', name: 'Market Hall',
+    lat: 53.64624526, lon: -3.006482641, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Market Hall', start: 1881, end: 1913, photos: [
+        { url: 'images/ChapelSt/XXEastbankSt_MarketHall/1913_MarketHall.jpg', year: 1913 }
+      ]},
+      { name: 'Southport Cooperative', start: 1934, end: 1981, photos: [
+        { url: 'images/ChapelSt/Southport Cooperative/19XX_SouthportCoOperative.png', year: 1950 }
+      ]},
+      { name: 'McDonalds', start: 1982, end: 2014, photos: [] }
+    ]
+  },
+  {
+    id: 'congregational-church', name: 'Congregational Church',
+    lat: 53.64651066, lon: -3.005887723, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Congregational Church', start: 1823, end: 1964, photos: [
+        { url: 'images/ChapelSt/Congregational Church/1900.jpg', year: 1900 },
+        { url: 'images/ChapelSt/Congregational Church/1920.jpeg', year: 1920 }
+      ]},
+      { name: 'Littlewoods', start: 1965, end: 2005, photos: [
+        { url: 'images/ChapelSt/Congregational Church/1965.png', year: 1965 },
+        { url: 'images/ChapelSt/Congregational Church/1978.jpg', year: 1978 }
+      ]}
+    ]
+  },
+  {
+    id: 'barret-birtwhistle', name: 'Barret & Birtwhistle',
+    lat: 53.64700045, lon: -3.004736051, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Barret & Birtwhistle', start: 1871, end: null, photos: [
+        { url: 'images/ChapelSt/Barretts %26 Birtwhistle/1900.webp', year: 1900 },
+        { url: 'images/ChapelSt/Barretts %26 Birtwhistle/1910.jpg', year: 1910 }
+      ]},
+      { name: 'Broadbents', start: 1919, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'marks-spencers', name: 'Marks & Spencers',
+    lat: 53.64731836, lon: -3.004235049, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Marks & Spencers', start: 1910, end: 1971, photos: [
+        { url: 'images/ChapelSt/Marks %26 Spencers/1950.jpg', year: 1950 }
+      ]},
+      { name: 'Woolworth', start: 1975, end: 2008, photos: [
+        { url: 'images/ChapelSt/Marks %26 Spencers/1975.jpg', year: 1975 }
+      ]}
+    ]
+  },
+  {
+    id: 'chapel-st-station', name: 'Southport Chapel St Station',
+    lat: 53.64708801, lon: -3.003943531, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Southport Chapel St Station', start: 1848, end: null, photos: [
+        { url: 'images/ChapelSt/XXChapelSt_SouthportChapelStStation/1910.jpg', year: 1910 },
+        { url: 'images/ChapelSt/XXChapelSt_SouthportChapelStStation/1920.avif', year: 1920 },
+        { url: 'images/ChapelSt/XXChapelSt_SouthportChapelStStation/1930.jpg', year: 1930 },
+        { url: 'images/ChapelSt/XXChapelSt_SouthportChapelStStation/1970.jpg', year: 1970 }
+      ]}
+    ]
+  },
+  {
+    id: 'winter-gardens', name: 'Winter Gardens',
+    lat: 53.64660163, lon: -3.011992472, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Winter Gardens', start: 1874, end: 1929, photos: [
+        { url: 'images/Promenade/Winter Gardens/1900.jpg', year: 1900 },
+        { url: 'images/Promenade/Winter Gardens/1920.jpg', year: 1920 }
+      ]},
+      { name: 'Kingsway Cafe', start: 1934, end: 1961, photos: [
+        { url: 'images/Promenade/Winter Gardens/1930.jpg', year: 1930 }
+      ]},
+      { name: 'Kingsway Casino', start: 1962, end: 2010, photos: [] }
+    ]
+  },
+  {
+    id: 'royal-hotel', name: 'Royal Hotel',
+    lat: 53.64702913, lon: -3.010877587, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Royal Hotel', start: 1854, end: 1972, photos: [
+        { url: 'images/Promenade/Royal Hotel/1930.jpg', year: 1930 }
+      ]},
+      { name: 'Royal Clifton Hotel', start: 1972, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'windmill', name: 'Windmill',
+    lat: 53.652025082443096, lon: -3.006254494, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Windmill', start: null, end: 1929, photos: [
+        { url: 'images/Promenade/Windmill/1900.jpeg', year: 1900 },
+        { url: 'images/Promenade/Windmill/1910.jpg', year: 1910 }
+      ]},
+      { name: 'Floral Hall', start: 1930, end: 2023, photos: [
+        { url: 'images/Promenade/Windmill/1930.jpg', year: 1930 },
+        { url: 'images/Promenade/Windmill/1960.jpg', year: 1960 }
+      ]}
+    ]
+  },
+  {
+    id: 'victoria-hotel', name: 'Victoria Hotel',
+    lat: 53.64992015, lon: -3.007092259, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Victoria Hotel', start: 1865, end: 1971, photos: [
+        { url: 'images/Promenade/Victoria Hotel/1915.jpg', year: 1915 }
+      ]}
+    ]
+  },
+  {
+    id: 'southport-pier', name: 'Southport Pier',
+    lat: 53.65058814, lon: -3.008206203, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Southport Pier', start: null, end: null, photos: [
+        { url: 'images/Promenade/Southport Pier/1900.jpg', year: 1900 },
+        { url: 'images/Promenade/Southport Pier/1910.jpg', year: 1910 },
+        { url: 'images/Promenade/Southport Pier/1920.jpg', year: 1920 },
+        { url: 'images/Promenade/Southport Pier/1935.jpg', year: 1935 },
+        { url: 'images/Promenade/Southport Pier/1947.jpg', year: 1947 },
+        { url: 'images/Promenade/Southport Pier/1952.jpg', year: 1952 },
+        { url: 'images/Promenade/Southport Pier/1960.jpg', year: 1960 }
+      ]}
+    ]
+  },
+  {
+    id: 'convalescent-home', name: 'Convalescent Home',
+    lat: 53.65384404, lon: -3.003094435, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Convalescent Home', start: null, end: null, photos: [
+        { url: 'images/Promenade/Convalescent Home/1900.jpg', year: 1900 }
+      ]}
+    ]
+  }
+];
+
+// ============================================================================
+// INIT
+// ============================================================================
+let viewer;
+const hotspotElements = new Map();
+
+const API_KEY = new URLSearchParams(window.location.search).get('key');
+if (!API_KEY) {
+  document.getElementById('loader').textContent = 'No API key — add ?key=YOUR_KEY to the URL.';
+} else {
+  initCesium(API_KEY);
+}
+
+const GLOBAL_ERAS = [
+  { label: '1800–1915', start: 1800, end: 1915 },
+  { label: '1916–1929', start: 1916, end: 1929 },
+  { label: '1930–1969', start: 1930, end: 1969 },
+  { label: '1970–1989', start: 1970, end: 1989 }
+];
+
+const ERA_FILTERS = [
+  'sepia(1) saturate(0.4) contrast(1.1) brightness(0.9)',
+  'grayscale(1) sepia(0.35) hue-rotate(185deg) saturate(0.7) contrast(1.1) brightness(0.9)',
+  'saturate(0.65) contrast(1.05) brightness(0.95)',
+  'none'
+];
+
+let currentEraIdx = 1;
+let isZoomedIn = false;
+
+// ============================================================================
+// CESIUM
+// ============================================================================
+async function initCesium(googleKey) {
+  Cesium.Ion.defaultAccessToken = '';
+
+  viewer = new Cesium.Viewer('cesiumContainer', {
+    globe: false,
+    baseLayerPicker: false,
+    geocoder: false,
+    homeButton: false,
+    sceneModePicker: false,
+    navigationHelpButton: false,
+    fullscreenButton: false,
+    infoBox: false,
+    selectionIndicator: false,
+    timeline: false,
+    animation: false,
+    skyBox: false,
+    skyAtmosphere: false,
+  });
+
+  viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#1a1611');
+
+  try {
+    const tileset = await Cesium.createGooglePhotorealistic3DTileset(
+      { key: googleKey },
+      { showCreditsOnScreen: true }
+    );
+    viewer.scene.primitives.add(tileset);
+  } catch (err) {
+    console.error('Tileset load failed:', err);
+    document.getElementById('loader').textContent = 'Could not load Google tiles — check API key. (' + (err.message || err) + ')';
+    return;
+  }
+
+  const BOUNDS = {
+    south: 53.641, north: 53.657,
+    west: -3.016, east: -2.996,
+    minHeight: 50, maxHeight: 800
+  };
+
+  viewer.scene.postRender.addEventListener(() => {
+    const carto = viewer.camera.positionCartographic;
+    const lon = Cesium.Math.toDegrees(carto.longitude);
+    const lat = Cesium.Math.toDegrees(carto.latitude);
+    const alt = carto.height;
+
+    let clamped = false;
+    let clampedLon = lon, clampedLat = lat, clampedAlt = alt;
+
+    if (lon < BOUNDS.west) { clampedLon = BOUNDS.west; clamped = true; }
+    if (lon > BOUNDS.east) { clampedLon = BOUNDS.east; clamped = true; }
+    if (lat < BOUNDS.south) { clampedLat = BOUNDS.south; clamped = true; }
+    if (lat > BOUNDS.north) { clampedLat = BOUNDS.north; clamped = true; }
+    if (alt < BOUNDS.minHeight) { clampedAlt = BOUNDS.minHeight; clamped = true; }
+    if (alt > BOUNDS.maxHeight) { clampedAlt = BOUNDS.maxHeight; clamped = true; }
+
+    if (clamped) {
+      viewer.camera.setView({
+        destination: Cesium.Cartesian3.fromDegrees(clampedLon, clampedLat, clampedAlt),
+        orientation: {
+          heading: viewer.camera.heading,
+          pitch: viewer.camera.pitch,
+          roll: viewer.camera.roll
+        }
+      });
+    }
+  });
+
+  viewer.camera.flyTo({
+    destination: Cesium.Cartesian3.fromDegrees(-3.0048, 53.6455, 380),
+    orientation: {
+      heading: Cesium.Math.toRadians(20),
+      pitch: Cesium.Math.toRadians(-35),
+      roll: 0
+    },
+    duration: 3.5,
+    complete: () => {
+      document.getElementById('loader').classList.add('hidden');
+      buildHotspots();
+    }
+  });
+}
+
+// ============================================================================
+// HELPERS
+// ============================================================================
+function getPhotoForEra(building, era) {
+  let best = null;
+  for (const t of building.timeline) {
+    for (const p of t.photos) {
+      if (p.year >= era.start && p.year <= era.end) {
+        if (!best || p.year < best.year) best = p;
+      }
+    }
+  }
+  return best;
+}
+
+function getTimelineEntryForYear(building, year) {
+  for (const t of building.timeline) {
+    const afterStart = !t.start || year >= t.start;
+    const beforeEnd = !t.end || year <= t.end;
+    if (afterStart && beforeEnd) return t;
+  }
+  return building.timeline[0];
+}
+
+function formatDateRange(entry) {
+  const start = entry.start || '?';
+  const end = entry.end || 'present';
+  return `${start}–${end}`;
+}
+
+function findBestEraForBuilding(b) {
+  for (let i = 0; i < GLOBAL_ERAS.length; i++) {
+    if (getPhotoForEra(b, GLOBAL_ERAS[i])) return i;
+  }
+  return -1;
+}
+
+// ============================================================================
+// HOTSPOTS
+// ============================================================================
+const buildingCartesians = new Map();
+const MARKER_OFFSET = 8;
+
+function buildHotspots() {
+  BUILDINGS.forEach((b) => {
+    const el = document.createElement('div');
+    el.className = 'hotspot';
+    el.innerHTML = `
+      <div class="hotspot-pulse"></div>
+      <div class="hotspot-thumb"><img src="" alt=""></div>
+      <div class="hotspot-stem"></div>
+    `;
+    el.addEventListener('click', () => onHotspotClick(b));
+    document.body.appendChild(el);
+    hotspotElements.set(b.id, el);
+
+    buildingCartesians.set(b.id, Cesium.Cartesian3.fromDegrees(b.lon, b.lat, b.altitude + MARKER_OFFSET));
+  });
+
+  viewer.scene.postRender.addEventListener(updateHotspotPositions);
+  initEraSelector();
+  switchEra(1);
+}
+
+function onHotspotClick(b) {
+  const era = GLOBAL_ERAS[currentEraIdx];
+  const photo = getPhotoForEra(b, era);
+  if (photo) {
+    flyToBuilding(b, () => showPhoto(b));
+  } else {
+    const bestEra = findBestEraForBuilding(b);
+    if (bestEra !== -1) switchEra(bestEra);
+  }
+}
+
+let heightsResolved = 0;
+function resampleHeights() {
+  if (heightsResolved >= BUILDINGS.length) return;
+  heightsResolved = 0;
+  BUILDINGS.forEach((b) => {
+    if (b._heightSampled) { heightsResolved++; return; }
+    const carto = Cesium.Cartographic.fromDegrees(b.lon, b.lat);
+    const h = viewer.scene.sampleHeight(carto);
+    if (h != null) {
+      b._heightSampled = true;
+      buildingCartesians.set(b.id, Cesium.Cartesian3.fromDegrees(b.lon, b.lat, h + MARKER_OFFSET));
+      heightsResolved++;
+    }
+  });
+}
+
+function updateHotspotPositions() {
+  resampleHeights();
+
+  BUILDINGS.forEach((b) => {
+    const el = hotspotElements.get(b.id);
+    if (!el) return;
+
+    const cartesian = buildingCartesians.get(b.id);
+    const screen = Cesium.SceneTransforms.worldToWindowCoordinates(viewer.scene, cartesian);
+
+    if (!screen) { el.style.display = 'none'; return; }
+
+    const cameraPos = viewer.camera.positionWC;
+    const toPin = Cesium.Cartesian3.subtract(cartesian, cameraPos, new Cesium.Cartesian3());
+    const dot = Cesium.Cartesian3.dot(viewer.camera.directionWC, toPin);
+    if (dot < 0) { el.style.display = 'none'; return; }
+
+    el.style.display = 'block';
+    el.style.left = screen.x + 'px';
+    el.style.top = screen.y + 'px';
+  });
+}
+
+// ============================================================================
+// ERA SELECTOR
+// ============================================================================
+function initEraSelector() {
+  document.querySelectorAll('.era-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchEra(parseInt(btn.dataset.era)));
+  });
+}
+
+function switchEra(idx) {
+  currentEraIdx = idx;
+  const era = GLOBAL_ERAS[idx];
+
+  if (!isZoomedIn) {
+    document.getElementById('cesiumContainer').style.filter = ERA_FILTERS[idx];
+    document.getElementById('cesiumContainer').classList.remove('full-colour');
+  }
+
+  document.querySelectorAll('.era-btn').forEach((btn, i) =>
+    btn.classList.toggle('active', i === idx)
+  );
+
+  BUILDINGS.forEach((b) => {
+    const el = hotspotElements.get(b.id);
+    const photo = getPhotoForEra(b, era);
+
+    if (photo) {
+      el.classList.remove('no-photo');
+      const img = el.querySelector('img');
+      img.src = photo.url;
+      img.alt = `${b.name}, c.${photo.year}`;
+    } else {
+      el.classList.add('no-photo');
+    }
+  });
+
+  closeViewer();
+}
+
+// ============================================================================
+// PHOTO VIEWER
+// ============================================================================
+let overviewCamera = null;
+
+function saveOverviewCamera() {
+  overviewCamera = {
+    position: viewer.camera.position.clone(),
+    direction: viewer.camera.direction.clone(),
+    up: viewer.camera.up.clone()
+  };
+}
+
+function showPhoto(b) {
+  const era = GLOBAL_ERAS[currentEraIdx];
+  const photo = getPhotoForEra(b, era);
+  if (!photo) return;
+
+  const entry = getTimelineEntryForYear(b, photo.year);
+  const name = entry ? entry.name : b.name;
+  document.getElementById('viewerImg').src = photo.url;
+  document.getElementById('viewerImg').alt = `${name}, c.${photo.year}`;
+  document.getElementById('viewerName').textContent = name;
+  document.getElementById('viewerDateRange').textContent = entry ? formatDateRange(entry) : '';
+  document.getElementById('viewerDate').textContent = `C. ${photo.year}`;
+  document.getElementById('photoViewer').classList.add('open');
+  document.body.classList.add('viewer-active');
+  document.getElementById('viewerClose').classList.add('visible');
+}
+
+function closeViewer() {
+  document.getElementById('photoViewer').classList.remove('open');
+  document.body.classList.remove('viewer-active');
+  document.getElementById('viewerClose').classList.remove('visible');
+
+  if (isZoomedIn) {
+    isZoomedIn = false;
+    const container = document.getElementById('cesiumContainer');
+    container.classList.remove('full-colour');
+    container.style.filter = ERA_FILTERS[currentEraIdx];
+  }
+
+  if (overviewCamera) {
+    viewer.camera.flyTo({
+      destination: overviewCamera.position,
+      orientation: {
+        direction: overviewCamera.direction,
+        up: overviewCamera.up
+      },
+      duration: 1.4
+    });
+  }
+}
+
+document.getElementById('viewerClose').addEventListener('click', closeViewer);
+document.getElementById('photoViewer').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeViewer();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeViewer();
+});
+
+function flyToBuilding(b, onComplete) {
+  const STREET_BEARING = 20;
+  const OFFSET_M = 100;
+  const ALT = 110;
+
+  saveOverviewCamera();
+
+  isZoomedIn = true;
+  const container = document.getElementById('cesiumContainer');
+  container.style.filter = 'none';
+  container.classList.add('full-colour');
+
+  const camBearing = b.side === 'west' ? STREET_BEARING + 90 : STREET_BEARING - 90;
+  const camBearingRad = Cesium.Math.toRadians(camBearing);
+
+  const mPerDegreeLat = 111000;
+  const mPerDegreeLon = 111000 * Math.cos(Cesium.Math.toRadians(b.lat));
+
+  const dLat = (OFFSET_M * Math.cos(camBearingRad)) / mPerDegreeLat;
+  const dLon = (OFFSET_M * Math.sin(camBearingRad)) / mPerDegreeLon;
+
+  const heading = ((camBearing + 180) % 360 + 360) % 360;
+
+  viewer.camera.flyTo({
+    destination: Cesium.Cartesian3.fromDegrees(b.lon + dLon, b.lat + dLat, ALT),
+    orientation: {
+      heading: Cesium.Math.toRadians(heading),
+      pitch: Cesium.Math.toRadians(-30),
+      roll: 0
+    },
+    duration: 1.6,
+    complete: () => { if (onComplete) onComplete(); }
+  });
+}
+</script>
+</body>
+</html>

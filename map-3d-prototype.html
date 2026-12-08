@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lord Street — A Vanished Boulevard</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #f6eadd;
+    --frame-border: #302e27;
+    --frame-inner: #fff;
+    --ink: #302e27;
+    --paper: #f6eadd;
+    --accent: #302e27;
+    --era-text: #302e27;
+    --timeline-bg: #302e27;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- 9-slice image frame ---- */
+  .frame {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .frame-corner {
+    position: absolute;
+    display: block;
+  }
+
+  .frame-tl { top: 0; left: 0; width: 257px; height: 257px; }
+  .frame-tr { top: 0; right: 0; width: 257px; height: 257px; }
+  .frame-bl { bottom: 0; left: 0; width: 97px; height: 129px; }
+  .frame-br { bottom: 0; right: 0; width: 97px; height: 129px; }
+
+  .frame-edge {
+    position: absolute;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+  .frame-top {
+    top: 0;
+    left: 257px;
+    right: 257px;
+    height: 86px;
+    background-image: url('images/html/frame_top_1.png');
+  }
+
+  .frame-bottom {
+    bottom: 0;
+    left: 97px;
+    right: 97px;
+    height: 99px;
+    background-image: url('images/html/frame_bottom.png');
+  }
+
+  .frame-left {
+    left: 0;
+    top: 257px;
+    bottom: 129px;
+    width: 69px;
+    background-image: url('images/html/frame_left.png');
+  }
+
+  .frame-right {
+    right: 0;
+    top: 257px;
+    bottom: 129px;
+    width: 69px;
+    background-image: url('images/html/frame_right.png');
+  }
+
+  /* ---- Map clipping frame ---- */
+  .map-frame {
+    position: absolute;
+    top: 86px;
+    bottom: 99px;
+    left: 69px;
+    right: 69px;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  #threeContainer {
+    position: absolute;
+    inset: 0;
+    filter: sepia(1) saturate(0.4) contrast(1.1) brightness(0.9);
+    transition: filter 1.2s ease;
+  }
+
+  #threeContainer canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  /* ---- Header (hidden, replaced by artwork) ---- */
+  .masthead { display: none; }
+  .title-block { display: none; }
+  .eyebrow { display: none; }
+  h1 { display: none; }
+  h1 em { display: none; }
+  .meta { display: none; }
+
+  /* ---- Header artwork (era-specific) ---- */
+  .header-artwork {
+    position: absolute;
+    top: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 100px;
+    width: 500px;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .header-art {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  .header-art.active {
+    opacity: 1;
+  }
+
+  /* ---- Era year numbers on sides ---- */
+  .era-year {
+    position: absolute;
+    z-index: 0;
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    font-weight: 700;
+    font-size: clamp(80px, 12vw, 180px);
+    color: var(--era-text);
+    pointer-events: none;
+    top: 50%;
+    line-height: 0.9;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    letter-spacing: -0.08em;
+  }
+
+  .era-year-start {
+    left: 0;
+    transform: translateY(-50%);
+  }
+
+  .era-year-end {
+    right: 0;
+    transform: translateY(-50%);
+  }
+
+  /* ---- Custom hotspot pin ---- */
+  .hotspot {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 5;
+    transition: transform 0.2s cubic-bezier(.2,.8,.2,1);
+    will-change: transform;
+  }
+
+  .hotspot:hover { transform: translate(-50%, -100%) scale(1.08); }
+
+  .hotspot-thumb {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #fff;
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .hotspot:hover .hotspot-thumb {
+    border-color: var(--accent);
+    box-shadow: 2px 2px 8px rgba(0,0,0,0.5), 0 0 0 4px rgba(204, 0, 255, 0.4);
+  }
+
+  .hotspot-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .hotspot-stem {
+    width: 1px;
+    height: 16px;
+    background: #000;
+    margin: 0 auto;
+  }
+
+  /* No-photo dot marker */
+  .hotspot.no-photo .hotspot-thumb {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #fff;
+    background: #666;
+  }
+  .hotspot.no-photo .hotspot-thumb img { display: none; }
+  .hotspot.no-photo .hotspot-stem { height: 8px; }
+  .hotspot.no-photo .hotspot-pulse { display: none; }
+
+  /* Pulsing ring to draw the eye */
+  .hotspot-pulse {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translate(-50%, 0);
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    opacity: 0;
+    animation: pulse 2.4s ease-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes pulse {
+    0% { transform: translate(-50%, 0) scale(0.8); opacity: 0.7; }
+    100% { transform: translate(-50%, 0) scale(2.2); opacity: 0; }
+  }
+
+  /* ---- Footer bar (removed, replaced by frame) ---- */
+  .footer-bar { display: none; }
+
+  /* ---- Era selector (pill timeline) ---- */
+  .era-selector {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    gap: 32px;
+    background: var(--timeline-bg);
+    border: none;
+    border-radius: 100px;
+    padding: 12px 24px;
+    box-shadow: none;
+  }
+
+  .era-btn {
+    padding: 10px 18px;
+    background: transparent;
+    border: none;
+    border-radius: 100px;
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.3em;
+    cursor: pointer;
+    color: #fff;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  .era-btn:hover { background: rgba(255, 255, 255, 0.1); }
+
+  .era-btn.active {
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  /* ---- Photo lightbox (covers map frame) ---- */
+  .photo-viewer {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: rgba(0, 0, 0, 0.75);
+    border-radius: 0;
+    padding: 32px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+
+  .photo-viewer.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Hide markers and timeline when overlay is open */
+  body.viewer-active .hotspot {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  body.viewer-active .era-selector {
+    display: none;
+  }
+
+  /* Close button — sits above the frame */
+  .viewer-close {
+    position: absolute;
+    top: 102px;
+    right: 85px;
+    width: 40px; height: 40px;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    cursor: pointer;
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    font-size: 22px;
+    line-height: 1;
+    z-index: 20;
+    transition: background 0.15s ease;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .viewer-close.visible {
+    display: flex;
+  }
+
+  .viewer-close:hover { background: rgba(255,255,255,0.25); }
+
+  .viewer-header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .viewer-name {
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    font-weight: 500;
+    font-size: 1.5rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: #fff;
+    display: block;
+  }
+
+  .viewer-date-range {
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.5em;
+    color: #fff;
+    display: block;
+  }
+
+  .photo-viewer img {
+    max-width: calc(100% - 32px);
+    max-height: 50vh;
+    display: block;
+    border: 8px solid #fff;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  }
+
+  .viewer-footer {
+    text-align: center;
+  }
+
+  .viewer-date {
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.5em;
+    color: #fff;
+    display: block;
+  }
+
+  /* Loading spinner */
+  .loader {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    font-style: italic;
+    font-size: 22px;
+    letter-spacing: 0.05em;
+  }
+
+  .loader.hidden { display: none; }
+
+  /* ---- GLB drop zone (top-right, subtle) ---- */
+  #drop-zone {
+    position: absolute;
+    top: 8px; right: 8px;
+    z-index: 16;
+    border: 1px dashed rgba(255,255,255,0.25);
+    padding: 8px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    background: rgba(0,0,0,0.3);
+    border-radius: 4px;
+  }
+  #drop-zone:hover, #drop-zone.dragover { border-color: rgba(255,255,255,0.6); }
+  #drop-zone label {
+    font-size: 10px; color: rgba(255,255,255,0.5); letter-spacing: 0.06em;
+    text-transform: uppercase; cursor: pointer; display: block; line-height: 1.4;
+  }
+  #drop-zone input { display: none; }
+  #model-status { font-size: 9px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .frame-tl, .frame-tr { width: 128px; height: 128px; }
+    .frame-bl, .frame-br { width: 48px; height: 64px; }
+    .frame-top { left: 128px; right: 128px; height: 43px; }
+    .frame-bottom { left: 48px; right: 48px; height: 50px; }
+    .frame-left { top: 128px; bottom: 64px; width: 35px; }
+    .frame-right { top: 128px; bottom: 64px; width: 35px; }
+    .map-frame { top: 43px; bottom: 50px; left: 35px; right: 35px; }
+    .viewer-close { top: auto; right: auto; bottom: 66px; left: 50%; transform: translateX(-50%); }
+    .header-artwork { height: 50px; width: 260px; top: 16px; }
+    .era-year { font-size: clamp(40px, 10vh, 80px); }
+    .photo-viewer { padding: 24px 16px; }
+    .viewer-header { gap: 4px; }
+    .era-selector { bottom: 16px; gap: 12px; padding: 8px 16px; }
+    .era-btn { padding: 6px 10px; font-size: 10px; letter-spacing: 0.15em; }
+    .hotspot-thumb { width: 64px; height: 64px; }
+    .hotspot-pulse { width: 64px; height: 64px; }
+    .hotspot.no-photo .hotspot-thumb { width: 16px; height: 16px; }
+    .viewer-name { font-size: 1.1rem; letter-spacing: 0.3em; }
+    .viewer-date-range { font-size: 0.8rem; letter-spacing: 0.3em; }
+    .viewer-date { font-size: 0.8rem; letter-spacing: 0.3em; }
+  }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">Approaching Southport…</div>
+
+<div class="frame">
+  <img class="frame-corner frame-tl" src="images/html/frame_top-left.png" alt="">
+  <img class="frame-corner frame-tr" src="images/html/frame_top-right.png" alt="">
+  <img class="frame-corner frame-bl" src="images/html/frame_bottom-left.png" alt="">
+  <img class="frame-corner frame-br" src="images/html/frame_bottom-right.png" alt="">
+  <div class="frame-edge frame-top"></div>
+  <div class="frame-edge frame-bottom"></div>
+  <div class="frame-edge frame-left"></div>
+  <div class="frame-edge frame-right"></div>
+</div>
+<div class="map-frame" id="mapFrame">
+  <div id="threeContainer"></div>
+  <!-- Photo lightbox -->
+  <div class="photo-viewer" id="photoViewer">
+    <div class="viewer-header">
+      <span class="viewer-name" id="viewerName"></span>
+      <span class="viewer-date-range" id="viewerDateRange"></span>
+    </div>
+    <img id="viewerImg" src="" alt="">
+    <div class="viewer-footer">
+      <span class="viewer-date" id="viewerDate"></span>
+    </div>
+  </div>
+  <!-- GLB drop zone inside the map frame -->
+  <div id="drop-zone">
+    <label for="file-input">Drop .glb / .gltf<br>or click to browse</label>
+    <input type="file" id="file-input" accept=".glb,.gltf">
+    <div id="model-status"></div>
+  </div>
+</div>
+
+<button class="viewer-close" id="viewerClose" aria-label="Close">&times;</button>
+
+<div class="era-year era-year-start" id="eraYearStart">1800</div>
+<div class="era-year era-year-end" id="eraYearEnd">1915</div>
+
+<div class="header-artwork" id="headerArtwork">
+  <img class="header-art active" data-era="0" src="images/artwork/header_01.svg" alt="Southport">
+  <img class="header-art" data-era="1" src="images/artwork/header_02.svg" alt="Southport">
+  <img class="header-art" data-era="2" src="images/artwork/header_03.svg" alt="Southport">
+  <img class="header-art" data-era="3" src="images/artwork/header_04.svg" alt="Southport">
+</div>
+
+<!-- Era selector -->
+<div class="era-selector" id="eraSelector">
+  <button class="era-btn active" data-era="0">1800–1915</button>
+  <button class="era-btn" data-era="1">1916–1929</button>
+  <button class="era-btn" data-era="2">1930–1969</button>
+  <button class="era-btn" data-era="3">1970–1989</button>
+</div>
+
+<!-- Three.js -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+// ============================================================================
+// BUILDING DATA (identical to main site)
+// ============================================================================
+const BUILDINGS = [
+  {
+    id: 'wellington-terrace', name: 'Wellington Terrace',
+    lat: 53.64438316, lon: -3.011374476, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Wellington Terrace', start: null, end: null, photos: [
+        { url: 'images/LordSt/Wellington Terrace/1880.webp', year: 1880 }
+      ]}
+    ]
+  },
+  {
+    id: 'regal-cinema', name: 'Regal Cinema',
+    lat: 53.6446901, lon: -3.010693379, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Regal Cinema', start: 1938, end: 1962, photos: [
+        { url: 'images/LordSt/Regal Cinema/1938.png', year: 1938 },
+        { url: 'images/LordSt/Regal Cinema/1945.webp', year: 1945 },
+        { url: 'images/LordSt/Regal Cinema/1950.jpg', year: 1950 },
+        { url: 'images/LordSt/Regal Cinema/1952.jpg', year: 1952 }
+      ]},
+      { name: 'ABC Cinema', start: 1962, end: 1987, photos: [
+        { url: 'images/LordSt/Regal Cinema/1979.jpeg', year: 1979 }
+      ]}
+    ]
+  },
+  {
+    id: 'lord-st-station', name: 'Lord St Railway Station',
+    lat: 53.64493891, lon: -3.012235937, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Lord St Railway Station', start: 1884, end: 1959, photos: [
+        { url: 'images/LordSt/Lord St Railway Station/1930.jpg', year: 1930 }
+      ]}
+    ]
+  },
+  {
+    id: 'opera-house', name: 'Opera House',
+    lat: 53.64535053, lon: -3.011828719, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Opera House', start: 1891, end: 1929, photos: [
+        { url: 'images/LordSt/Opera House/1920.jpg', year: 1920 },
+        { url: 'images/LordSt/Opera House/1929.jpg', year: 1929 },
+        { url: 'images/LordSt/Opera House/1929.png', year: 1929 }
+      ]},
+      { name: 'Garrick Theatre', start: 1930, end: 1962, photos: [] },
+      { name: 'Essoldo Bingo Hall', start: 1963, end: 1984, photos: [] },
+      { name: 'Top Rank Bingo', start: 1984, end: 2020, photos: [] }
+    ]
+  },
+  {
+    id: 'empire-theatre', name: 'Empire Picture Theatre',
+    lat: 53.64571077, lon: -3.011001364, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Empire Picture Theatre', start: 1908, end: 1921, photos: [] },
+      { name: 'Scala', start: 1921, end: 1962, photos: [
+        { url: 'images/LordSt/Scala/1940.avif', year: 1940 }
+      ]}
+    ]
+  },
+  {
+    id: 'picturedrome', name: 'Picturedrome',
+    lat: 53.64603635, lon: -3.008331168, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Picturedrome', start: 1910, end: 1933, photos: [
+        { url: 'images/LordSt/Picturedrome/1910.jpg', year: 1910 }
+      ]},
+      { name: 'Forum Cinema', start: 1933, end: 1957, photos: [] }
+    ]
+  },
+  {
+    id: 'picture-palace', name: 'Picture Palace',
+    lat: 53.646606, lon: -3.007261523, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Picture Palace', start: 1911, end: 1929, photos: [] },
+      { name: 'Palace Cinema', start: 1930, end: 1971, photos: [
+        { url: 'images/LordSt/Picture Palace/1930.jpg', year: 1930 }
+      ]},
+      { name: 'Classic Cinema', start: 1972, end: 2003, photos: [
+        { url: 'images/LordSt/Picture Palace/2002.jpg', year: 2002 }
+      ]}
+    ]
+  },
+  {
+    id: 'atkinson-library', name: 'Atkinson Library',
+    lat: 53.64697254, lon: -3.00640958, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Atkinson Library', start: null, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'cambridge-hall', name: 'Cambridge Hall',
+    lat: 53.64725706, lon: -3.005923232, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Cambridge Hall', start: null, end: null, photos: [
+        { url: 'images/LordSt/Cambridge Hall/1900.jpg', year: 1900 },
+        { url: 'images/LordSt/Cambridge Hall/1913.jpg', year: 1913 }
+      ]}
+    ]
+  },
+  {
+    id: 'scarisbrick-avenue', name: 'Scarisbrick Avenue',
+    lat: 53.64739865, lon: -3.007569652, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Scarisbrick Avenue', start: null, end: null, photos: [
+        { url: 'images/LordSt/Scarisbrick Avenue/1888.jpeg', year: 1888 },
+        { url: 'images/LordSt/Scarisbrick Avenue/1900.jpg', year: 1900 }
+      ]}
+    ]
+  },
+  {
+    id: 'town-hall', name: 'Town Hall',
+    lat: 53.64752969, lon: -3.005535763, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Town Hall', start: null, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'scarisbrick-hotel', name: 'Scarisbrick Hotel',
+    lat: 53.64758293, lon: -3.007527607, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Scarisbrick Hotel', start: null, end: null, photos: [
+        { url: 'images/LordSt/Scarisbrick Hotel/1860.png', year: 1860 },
+        { url: 'images/LordSt/Scarisbrick Hotel/1890.avif', year: 1890 },
+        { url: 'images/LordSt/Scarisbrick Hotel/1950.png', year: 1950 }
+      ]}
+    ]
+  },
+  {
+    id: 'christ-church', name: 'Christ Church',
+    lat: 53.64780844, lon: -3.00505313, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Christ Church', start: null, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'palais-du-danse', name: 'Palais Du Danse',
+    lat: 53.64804885, lon: -3.004611233, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Palais Du Danse', start: 1925, end: 1929, photos: [
+        { url: 'images/LordSt/Palais De Danse/1925.jpg', year: 1925 }
+      ]},
+      { name: 'Trocadero Cinema', start: 1930, end: 1960, photos: [
+        { url: 'images/LordSt/Palais De Danse/1930.jpeg', year: 1930 }
+      ]},
+      { name: 'Woolworth', start: 1960, end: 2008, photos: [] }
+    ]
+  },
+  {
+    id: 'broadbents', name: 'Broadbents',
+    lat: 53.64823059, lon: -3.006280169, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Broadbents', start: null, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'leyland-arcade', name: 'Leyland Arcade',
+    lat: 53.64837409, lon: -3.006061505, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Leyland Arcade', start: 1898, end: null, photos: [
+        { url: 'images/LordSt/Leyland Arcade/1910.avif', year: 1910 }
+      ]},
+      { name: 'Burton Arcade', start: null, end: null, photos: [] },
+      { name: 'Wayfarers Arcade', start: null, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'london-square', name: 'London Square',
+    lat: 53.64870479, lon: -3.004313449, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'London Square', start: null, end: 1922, photos: [
+        { url: 'images/LordSt/London Square/1900.jpg', year: 1900 },
+        { url: 'images/LordSt/London Square/1910.jpg', year: 1910 }
+      ]},
+      { name: 'Southport War Memorial', start: 1923, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'palladium', name: 'Palladium',
+    lat: 53.64922832, lon: -3.002357338, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Palladium', start: 1914, end: 1949, photos: [
+        { url: 'images/LordSt/Palladium/1914.jpg', year: 1914 },
+        { url: 'images/LordSt/Palladium/1930.jpg', year: 1930 }
+      ]},
+      { name: 'Gaumont', start: 1950, end: 1961, photos: [] },
+      { name: 'Odeon Cinema', start: 1962, end: 1979, photos: [
+        { url: 'images/LordSt/Palladium/1970.webp', year: 1970 },
+        { url: 'images/LordSt/Palladium/1979.jpeg', year: 1979 },
+        { url: 'images/LordSt/Palladium/1980.jpg', year: 1980 }
+      ]}
+    ]
+  },
+  {
+    id: 'grand-cinema', name: 'Grand Cinema',
+    lat: 53.65115946, lon: -2.999604201, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Grand Cinema', start: 1923, end: 1966, photos: [
+        { url: 'images/LordSt/Grand Cinema/1938.jpg', year: 1938 }
+      ]},
+      { name: 'Grand Casino', start: 1967, end: 2007, photos: [] }
+    ]
+  },
+  // ── Chapel St ──
+  {
+    id: 'market-hall', name: 'Market Hall',
+    lat: 53.64624526, lon: -3.006482641, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Market Hall', start: 1881, end: 1913, photos: [
+        { url: 'images/ChapelSt/XXEastbankSt_MarketHall/1913_MarketHall.jpg', year: 1913 }
+      ]},
+      { name: 'Southport Cooperative', start: 1934, end: 1981, photos: [
+        { url: 'images/ChapelSt/Southport Cooperative/19XX_SouthportCoOperative.png', year: 1950 }
+      ]},
+      { name: 'McDonalds', start: 1982, end: 2014, photos: [] }
+    ]
+  },
+  {
+    id: 'congregational-church', name: 'Congregational Church',
+    lat: 53.64651066, lon: -3.005887723, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Congregational Church', start: 1823, end: 1964, photos: [
+        { url: 'images/ChapelSt/Congregational Church/1900.jpg', year: 1900 },
+        { url: 'images/ChapelSt/Congregational Church/1920.jpeg', year: 1920 }
+      ]},
+      { name: 'Littlewoods', start: 1965, end: 2005, photos: [
+        { url: 'images/ChapelSt/Congregational Church/1965.png', year: 1965 },
+        { url: 'images/ChapelSt/Congregational Church/1978.jpg', year: 1978 }
+      ]}
+    ]
+  },
+  {
+    id: 'barret-birtwhistle', name: 'Barret & Birtwhistle',
+    lat: 53.64700045, lon: -3.004736051, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Barret & Birtwhistle', start: 1871, end: null, photos: [
+        { url: 'images/ChapelSt/Barretts %26 Birtwhistle/1900.webp', year: 1900 },
+        { url: 'images/ChapelSt/Barretts %26 Birtwhistle/1910.jpg', year: 1910 }
+      ]},
+      { name: 'Broadbents', start: 1919, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'marks-spencers', name: 'Marks & Spencers',
+    lat: 53.64731836, lon: -3.004235049, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Marks & Spencers', start: 1910, end: 1971, photos: [
+        { url: 'images/ChapelSt/Marks %26 Spencers/1950.jpg', year: 1950 }
+      ]},
+      { name: 'Woolworth', start: 1975, end: 2008, photos: [
+        { url: 'images/ChapelSt/Marks %26 Spencers/1975.jpg', year: 1975 }
+      ]}
+    ]
+  },
+  {
+    id: 'chapel-st-station', name: 'Southport Chapel St Station',
+    lat: 53.64708801, lon: -3.003943531, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Southport Chapel St Station', start: 1848, end: null, photos: [
+        { url: 'images/ChapelSt/XXChapelSt_SouthportChapelStStation/1910.jpg', year: 1910 },
+        { url: 'images/ChapelSt/XXChapelSt_SouthportChapelStStation/1920.avif', year: 1920 },
+        { url: 'images/ChapelSt/XXChapelSt_SouthportChapelStStation/1930.jpg', year: 1930 },
+        { url: 'images/ChapelSt/XXChapelSt_SouthportChapelStStation/1970.jpg', year: 1970 }
+      ]}
+    ]
+  },
+  // ── Promenade ──
+  {
+    id: 'winter-gardens', name: 'Winter Gardens',
+    lat: 53.64660163, lon: -3.011992472, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Winter Gardens', start: 1874, end: 1929, photos: [
+        { url: 'images/Promenade/Winter Gardens/1900.jpg', year: 1900 },
+        { url: 'images/Promenade/Winter Gardens/1920.jpg', year: 1920 }
+      ]},
+      { name: 'Kingsway Cafe', start: 1934, end: 1961, photos: [
+        { url: 'images/Promenade/Winter Gardens/1930.jpg', year: 1930 }
+      ]},
+      { name: 'Kingsway Casino', start: 1962, end: 2010, photos: [] }
+    ]
+  },
+  {
+    id: 'royal-hotel', name: 'Royal Hotel',
+    lat: 53.64702913, lon: -3.010877587, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Royal Hotel', start: 1854, end: 1972, photos: [
+        { url: 'images/Promenade/Royal Hotel/1930.jpg', year: 1930 }
+      ]},
+      { name: 'Royal Clifton Hotel', start: 1972, end: null, photos: [] }
+    ]
+  },
+  {
+    id: 'windmill', name: 'Windmill',
+    lat: 53.652025082443096, lon: -3.006254494, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Windmill', start: null, end: 1929, photos: [
+        { url: 'images/Promenade/Windmill/1900.jpeg', year: 1900 },
+        { url: 'images/Promenade/Windmill/1910.jpg', year: 1910 }
+      ]},
+      { name: 'Floral Hall', start: 1930, end: 2023, photos: [
+        { url: 'images/Promenade/Windmill/1930.jpg', year: 1930 },
+        { url: 'images/Promenade/Windmill/1960.jpg', year: 1960 }
+      ]}
+    ]
+  },
+  {
+    id: 'victoria-hotel', name: 'Victoria Hotel',
+    lat: 53.64992015, lon: -3.007092259, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Victoria Hotel', start: 1865, end: 1971, photos: [
+        { url: 'images/Promenade/Victoria Hotel/1915.jpg', year: 1915 }
+      ]}
+    ]
+  },
+  {
+    id: 'southport-pier', name: 'Southport Pier',
+    lat: 53.65058814, lon: -3.008206203, altitude: 25, side: 'west',
+    timeline: [
+      { name: 'Southport Pier', start: null, end: null, photos: [
+        { url: 'images/Promenade/Southport Pier/1900.jpg', year: 1900 },
+        { url: 'images/Promenade/Southport Pier/1910.jpg', year: 1910 },
+        { url: 'images/Promenade/Southport Pier/1920.jpg', year: 1920 },
+        { url: 'images/Promenade/Southport Pier/1935.jpg', year: 1935 },
+        { url: 'images/Promenade/Southport Pier/1947.jpg', year: 1947 },
+        { url: 'images/Promenade/Southport Pier/1952.jpg', year: 1952 },
+        { url: 'images/Promenade/Southport Pier/1960.jpg', year: 1960 }
+      ]}
+    ]
+  },
+  {
+    id: 'convalescent-home', name: 'Convalescent Home',
+    lat: 53.65384404, lon: -3.003094435, altitude: 25, side: 'east',
+    timeline: [
+      { name: 'Convalescent Home', start: null, end: null, photos: [
+        { url: 'images/Promenade/Convalescent Home/1900.jpg', year: 1900 }
+      ]}
+    ]
+  }
+];
+
+// ============================================================================
+// GEO → LOCAL COORDINATE CONVERSION
+// ============================================================================
+const REF_LAT = 53.648;
+const REF_LON = -3.006;
+const M_PER_DEG_LAT = 111320;
+const M_PER_DEG_LON = 111320 * Math.cos(REF_LAT * Math.PI / 180);
+const MARKER_HEIGHT = 33;
+
+function geoToLocal(lat, lon) {
+  const x = (lon - REF_LON) * M_PER_DEG_LON;
+  const z = -(lat - REF_LAT) * M_PER_DEG_LAT;
+  return new THREE.Vector3(x, 0, z);
+}
+
+// ============================================================================
+// THREE.JS SCENE
+// ============================================================================
+const container = document.getElementById('threeContainer');
+const mapFrame = document.getElementById('mapFrame');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+container.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffffff);
+scene.fog = new THREE.FogExp2(0xffffff, 0.0015);
+
+const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 5000);
+camera.position.set(80, 380, 500);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI * 0.48;
+controls.minDistance = 30;
+controls.maxDistance = 1500;
+controls.target.set(0, 0, -100);
+controls.mouseButtons = {
+  LEFT: THREE.MOUSE.ROTATE,
+  MIDDLE: THREE.MOUSE.DOLLY,
+  RIGHT: THREE.MOUSE.PAN
+};
+
+// Lighting
+scene.add(new THREE.AmbientLight(0xfff5e6, 0.4));
+const sun = new THREE.DirectionalLight(0xffe8cc, 1.0);
+sun.position.set(100, 300, -150);
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xc8d8f0, 0.3);
+fill.position.set(-80, 100, 200);
+scene.add(fill);
+
+
+// Store 3D positions for each building
+const buildingPositions = new Map();
+BUILDINGS.forEach(b => {
+  const pos = geoToLocal(b.lat, b.lon);
+  pos.y = MARKER_HEIGHT;
+  buildingPositions.set(b.id, pos);
+});
+
+// 3D pin lines from ground to marker height
+const pinLineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
+const pinDotGeo = new THREE.CircleGeometry(1.5, 12);
+const pinDotMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, side: THREE.DoubleSide });
+
+BUILDINGS.forEach(b => {
+  const pos = buildingPositions.get(b.id);
+  const points = [new THREE.Vector3(pos.x, 0, pos.z), new THREE.Vector3(pos.x, MARKER_HEIGHT, pos.z)];
+  const lineGeo = new THREE.BufferGeometry().setFromPoints(points);
+  scene.add(new THREE.Line(lineGeo, pinLineMat));
+
+  const dot = new THREE.Mesh(pinDotGeo, pinDotMat);
+  dot.rotation.x = -Math.PI / 2;
+  dot.position.set(pos.x, 0.15, pos.z);
+  scene.add(dot);
+});
+
+// ============================================================================
+// SIZING (fit renderer to the map-frame div, not the full window)
+// ============================================================================
+function resizeRenderer() {
+  const w = mapFrame.clientWidth;
+  const h = mapFrame.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+resizeRenderer();
+window.addEventListener('resize', resizeRenderer);
+
+// ============================================================================
+// HOTSPOT OVERLAY (HTML elements projected from 3D → 2D each frame)
+// ============================================================================
+const hotspotElements = new Map();
+
+function buildHotspots() {
+  BUILDINGS.forEach((b) => {
+    const el = document.createElement('div');
+    el.className = 'hotspot';
+    el.innerHTML = `
+      <div class="hotspot-pulse"></div>
+      <div class="hotspot-thumb"><img src="" alt=""></div>
+      <div class="hotspot-stem"></div>
+    `;
+    el.addEventListener('click', () => onHotspotClick(b));
+    document.body.appendChild(el);
+    hotspotElements.set(b.id, el);
+  });
+
+  initEraSelector();
+  switchEra(0);
+}
+
+function updateHotspotPositions() {
+  const frameRect = mapFrame.getBoundingClientRect();
+
+  BUILDINGS.forEach((b) => {
+    const el = hotspotElements.get(b.id);
+    if (!el) return;
+
+    const worldPos = buildingPositions.get(b.id);
+    const projected = worldPos.clone().project(camera);
+
+    // Behind camera
+    if (projected.z > 1) {
+      el.style.display = 'none';
+      return;
+    }
+
+    const screenX = (projected.x * 0.5 + 0.5) * frameRect.width;
+    const screenY = (-projected.y * 0.5 + 0.5) * frameRect.height;
+
+    // Outside the map frame
+    if (screenX < -50 || screenX > frameRect.width + 50 ||
+        screenY < -50 || screenY > frameRect.height + 50) {
+      el.style.display = 'none';
+      return;
+    }
+
+    el.style.display = 'block';
+    el.style.left = (screenX + frameRect.left) + 'px';
+    el.style.top = (screenY + frameRect.top) + 'px';
+  });
+}
+
+// ============================================================================
+// ERA SYSTEM (identical logic to main site)
+// ============================================================================
+const GLOBAL_ERAS = [
+  { label: '1800–1915', start: 1800, end: 1915 },
+  { label: '1916–1929', start: 1916, end: 1929 },
+  { label: '1930–1969', start: 1930, end: 1969 },
+  { label: '1970–1989', start: 1970, end: 1989 }
+];
+
+let currentEraIdx = 0;
+
+const ERA_FILTERS = [
+  'sepia(1) saturate(0.4) contrast(1.1) brightness(0.9)',
+  'grayscale(1) sepia(0.35) hue-rotate(185deg) saturate(0.7) contrast(1.1) brightness(0.9)',
+  'saturate(0.65) contrast(1.05) brightness(0.95)',
+  'none'
+];
+
+function getPhotoForEra(building, era) {
+  let best = null;
+  for (const t of building.timeline) {
+    for (const p of t.photos) {
+      if (p.year >= era.start && p.year <= era.end) {
+        if (!best || p.year < best.year) best = p;
+      }
+    }
+  }
+  return best;
+}
+
+function findBestEraForBuilding(b) {
+  for (let i = 0; i < GLOBAL_ERAS.length; i++) {
+    if (getPhotoForEra(b, GLOBAL_ERAS[i])) return i;
+  }
+  return -1;
+}
+
+function initEraSelector() {
+  document.querySelectorAll('.era-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchEra(parseInt(btn.dataset.era)));
+  });
+}
+
+function switchEra(idx) {
+  currentEraIdx = idx;
+  const era = GLOBAL_ERAS[idx];
+
+  document.getElementById('threeContainer').style.filter = ERA_FILTERS[idx];
+
+  document.querySelectorAll('.era-btn').forEach((btn, i) =>
+    btn.classList.toggle('active', i === idx)
+  );
+
+  document.querySelectorAll('.header-art').forEach((art) =>
+    art.classList.toggle('active', parseInt(art.dataset.era) === idx)
+  );
+
+  const startYear = era.label.split('–')[0];
+  const endYear = era.label.split('–')[1];
+  document.getElementById('eraYearStart').textContent = startYear;
+  document.getElementById('eraYearEnd').textContent = endYear;
+
+  BUILDINGS.forEach((b) => {
+    const el = hotspotElements.get(b.id);
+    const photo = getPhotoForEra(b, era);
+
+    if (photo) {
+      el.classList.remove('no-photo');
+      const img = el.querySelector('img');
+      img.src = photo.url;
+      img.alt = `${b.name}, c.${photo.year}`;
+    } else {
+      el.classList.add('no-photo');
+    }
+  });
+
+  closeViewer();
+}
+
+// ============================================================================
+// HOTSPOT CLICK → FLY-TO → PHOTO LIGHTBOX
+// ============================================================================
+function onHotspotClick(b) {
+  const era = GLOBAL_ERAS[currentEraIdx];
+  const photo = getPhotoForEra(b, era);
+  if (photo) {
+    flyToBuilding(b, () => showPhoto(b));
+  } else {
+    const bestEra = findBestEraForBuilding(b);
+    if (bestEra !== -1) switchEra(bestEra);
+  }
+}
+
+// ============================================================================
+// CAMERA FLY-TO (smooth animated transition)
+// ============================================================================
+let overviewCamera = null;
+let flyAnim = null;
+
+function saveOverviewCamera() {
+  overviewCamera = {
+    position: camera.position.clone(),
+    target: controls.target.clone()
+  };
+}
+
+function animateCamera(targetPos, targetLookAt, duration, onComplete) {
+  if (flyAnim) cancelAnimationFrame(flyAnim);
+
+  const startPos = camera.position.clone();
+  const startTarget = controls.target.clone();
+  const startTime = performance.now();
+  const durationMs = duration * 1000;
+
+  function ease(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3) / 2; }
+
+  function step() {
+    const elapsed = performance.now() - startTime;
+    const t = Math.min(elapsed / durationMs, 1);
+    const e = ease(t);
+
+    camera.position.lerpVectors(startPos, targetPos, e);
+    controls.target.lerpVectors(startTarget, targetLookAt, e);
+    controls.update();
+
+    if (t < 1) {
+      flyAnim = requestAnimationFrame(step);
+    } else {
+      flyAnim = null;
+      if (onComplete) onComplete();
+    }
+  }
+  step();
+}
+
+function flyToBuilding(b, onComplete) {
+  const STREET_BEARING_DEG = 20;
+  const OFFSET_M = 100;
+  const ALT = 110;
+
+  saveOverviewCamera();
+
+  const buildingPos = geoToLocal(b.lat, b.lon);
+  const camBearingDeg = b.side === 'west' ? STREET_BEARING_DEG + 90 : STREET_BEARING_DEG - 90;
+  const camBearingRad = camBearingDeg * Math.PI / 180;
+
+  const camX = buildingPos.x + OFFSET_M * Math.sin(camBearingRad);
+  const camZ = buildingPos.z - OFFSET_M * Math.cos(camBearingRad);
+
+  const targetPos = new THREE.Vector3(camX, ALT, camZ);
+  const targetLookAt = new THREE.Vector3(buildingPos.x, 20, buildingPos.z);
+
+  animateCamera(targetPos, targetLookAt, 1.6, onComplete);
+}
+
+// ============================================================================
+// PHOTO LIGHTBOX (identical to main site)
+// ============================================================================
+function getTimelineEntryForYear(building, year) {
+  for (const t of building.timeline) {
+    const afterStart = !t.start || year >= t.start;
+    const beforeEnd = !t.end || year <= t.end;
+    if (afterStart && beforeEnd) return t;
+  }
+  return building.timeline[0];
+}
+
+function formatDateRange(entry) {
+  const start = entry.start || '?';
+  const end = entry.end || 'present';
+  return `${start}–${end}`;
+}
+
+function showPhoto(b) {
+  const era = GLOBAL_ERAS[currentEraIdx];
+  const photo = getPhotoForEra(b, era);
+  if (!photo) return;
+
+  const entry = getTimelineEntryForYear(b, photo.year);
+  const name = entry ? entry.name : b.name;
+  document.getElementById('viewerImg').src = photo.url;
+  document.getElementById('viewerImg').alt = `${name}, c.${photo.year}`;
+  document.getElementById('viewerName').textContent = name;
+  document.getElementById('viewerDateRange').textContent = entry ? formatDateRange(entry) : '';
+  document.getElementById('viewerDate').textContent = `C. ${photo.year}`;
+  document.getElementById('photoViewer').classList.add('open');
+  document.body.classList.add('viewer-active');
+  document.getElementById('viewerClose').classList.add('visible');
+}
+
+function closeViewer() {
+  document.getElementById('photoViewer').classList.remove('open');
+  document.body.classList.remove('viewer-active');
+  document.getElementById('viewerClose').classList.remove('visible');
+  if (overviewCamera) {
+    animateCamera(overviewCamera.position, overviewCamera.target, 1.4);
+    overviewCamera = null;
+  }
+}
+
+document.getElementById('viewerClose').addEventListener('click', closeViewer);
+document.getElementById('photoViewer').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeViewer();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeViewer();
+});
+
+// ============================================================================
+// GLB / GLTF LOADER
+// ============================================================================
+const gltfLoader = new GLTFLoader();
+let loadedModel = null;
+
+function loadModelFromURL(url) {
+  gltfLoader.load(url, (gltf) => {
+    if (loadedModel) scene.remove(loadedModel);
+    loadedModel = gltf.scene;
+    scene.add(loadedModel);
+
+    const box = new THREE.Box3().setFromObject(loadedModel);
+    const size = box.getSize(new THREE.Vector3());
+    const min = box.min;
+    const max = box.max;
+    const center = box.getCenter(new THREE.Vector3());
+    const status = document.getElementById('model-status');
+    status.textContent = `${size.x.toFixed(0)}×${size.y.toFixed(0)}×${size.z.toFixed(0)}m`;
+    console.log('=== MAP MODEL DEBUG ===');
+    console.log('Size (Three.js):', `X=${size.x.toFixed(1)}, Y=${size.y.toFixed(1)}, Z=${size.z.toFixed(1)}`);
+    console.log('Min corner:', `X=${min.x.toFixed(1)}, Y=${min.y.toFixed(1)}, Z=${min.z.toFixed(1)}`);
+    console.log('Max corner:', `X=${max.x.toFixed(1)}, Y=${max.y.toFixed(1)}, Z=${max.z.toFixed(1)}`);
+    console.log('Centre:', `X=${center.x.toFixed(1)}, Y=${center.y.toFixed(1)}, Z=${center.z.toFixed(1)}`);
+    console.log('Expected: X=1188, Z=1447, centre at roughly (0, 0, -111)');
+    console.log('');
+    console.log('Sample marker positions for comparison:');
+    console.log('  Scarisbrick Hotel:', buildingPositions.get('scarisbrick-hotel'));
+    console.log('  Regal Cinema:', buildingPositions.get('regal-cinema'));
+    console.log('  Grand Cinema:', buildingPositions.get('grand-cinema'));
+  }, undefined, (err) => {
+    console.warn('Could not auto-load map model:', err.message || err);
+  });
+}
+
+function loadModelFromFile(file) {
+  const status = document.getElementById('model-status');
+  status.textContent = 'Loading…';
+
+  const url = URL.createObjectURL(file);
+  gltfLoader.load(url, (gltf) => {
+    if (loadedModel) scene.remove(loadedModel);
+    loadedModel = gltf.scene;
+    scene.add(loadedModel);
+    URL.revokeObjectURL(url);
+
+    const box = new THREE.Box3().setFromObject(loadedModel);
+    const size = box.getSize(new THREE.Vector3());
+    status.textContent = `${size.x.toFixed(0)}×${size.y.toFixed(0)}×${size.z.toFixed(0)}m`;
+  }, undefined, (err) => {
+    status.textContent = 'Error loading model';
+    console.error(err);
+  });
+}
+
+document.getElementById('file-input').addEventListener('change', (e) => {
+  if (e.target.files[0]) loadModelFromFile(e.target.files[0]);
+});
+
+const dropZone = document.getElementById('drop-zone');
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && (file.name.endsWith('.glb') || file.name.endsWith('.gltf'))) loadModelFromFile(file);
+});
+
+// Auto-load the Blender map model
+loadModelFromURL('Blender/BlenderMap.glb');
+
+// ============================================================================
+// INTRO FLY-IN + RENDER LOOP
+// ============================================================================
+// Start camera far away, fly in (like Cesium's "Approaching Southport")
+camera.position.set(80, 800, 1200);
+controls.target.set(0, 0, -100);
+controls.update();
+
+const introTarget = new THREE.Vector3(80, 380, 500);
+const introLookAt = new THREE.Vector3(0, 0, -100);
+
+setTimeout(() => {
+  animateCamera(introTarget, introLookAt, 3.5, () => {
+    document.getElementById('loader').classList.add('hidden');
+    buildHotspots();
+  });
+}, 300);
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  updateHotspotPositions();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox: CONTAINER_PHOTO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="_resources/tokens.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  overflow: hidden;
+  font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvas {
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  background: var(--col-bg);
+  position: relative;
+  transform-origin: center center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- Grid overlay ---- */
+.grid-overlay {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: var(--margin);
+  right: var(--margin);
+  display: flex;
+  gap: var(--gutter);
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.grid-overlay.visible { opacity: 1; }
+.grid-col {
+  flex: 1;
+  background: rgba(255, 50, 50, 0.06);
+  border: 1px solid rgba(255, 50, 50, 0.12);
+}
+
+/* ---- CONTAINER_PHOTO ---- */
+.container-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.frame {
+  position: relative;
+  background: var(--col-frame);
+  padding: 24px;
+  transform: scale(0);
+  transform-origin: center center;
+  will-change: transform;
+}
+.frame.portrait  { width: var(--span-3); aspect-ratio: 4 / 5; }
+.frame.landscape { width: var(--span-4); aspect-ratio: 16 / 9; }
+.frame.square    { width: var(--span-3); aspect-ratio: 1 / 1; }
+
+.photo-mask {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: scale(0);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.photo-mask img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transform: scale(1);
+  transform-origin: center center;
+  will-change: opacity, transform;
+}
+
+/* ---- Animations ---- */
+.container-photo.active .frame {
+  animation: scale-in 333ms cubic-bezier(0, 0, 0.34, 1) forwards;
+}
+.container-photo.active .photo-mask {
+  animation: scale-in 333ms cubic-bezier(0, 0, 0.34, 1) 100ms forwards;
+}
+.container-photo.active .photo-mask img {
+  animation:
+    photo-fade 967ms linear 100ms forwards,
+    photo-scale 2067ms cubic-bezier(0, 0, 0.34, 1) 100ms forwards;
+}
+
+@keyframes scale-in {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+@keyframes photo-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes photo-scale {
+  from { transform: scale(1); }
+  to   { transform: scale(1.05); }
+}
+
+/* ---- Controls ---- */
+.controls {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 200;
+}
+.controls button {
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.7);
+  border: 1px solid rgba(255,255,255,0.2);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.controls button:hover {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+}
+
+/* ---- Info label ---- */
+.info {
+  position: fixed;
+  top: 16px;
+  left: 24px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  z-index: 200;
+}
+</style>
+</head>
+<body>
+
+<div class="canvas" id="canvas">
+  <div class="grid-overlay" id="gridOverlay">
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+  </div>
+
+  <div class="container-photo" id="containerPhoto">
+    <div class="frame" id="frame">
+      <div class="photo-mask">
+        <img id="photo" src="" alt="">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="info" id="info">1640 × 2360 · 6-col grid</div>
+
+<div class="controls">
+  <button id="btnPlay">Play</button>
+  <button id="btnReset">Reset</button>
+  <button id="btnGrid">Grid</button>
+  <button id="btnSwap">Swap Photo</button>
+</div>
+
+<script>
+const CANVAS_W = 1640;
+const CANVAS_H = 2360;
+const canvas = document.getElementById('canvas');
+const info = document.getElementById('info');
+
+function fitCanvas() {
+  const scaleX = window.innerWidth / CANVAS_W;
+  const scaleY = window.innerHeight / CANVAS_H;
+  const s = Math.min(scaleX, scaleY);
+  canvas.style.transform = `scale(${s})`;
+  info.textContent = `1640×2360 → ${Math.round(s * 100)}% · 6-col grid`;
+}
+fitCanvas();
+window.addEventListener('resize', fitCanvas);
+
+const photos = [
+  '_resources/1890_SouthportCirculatingLibrary.png',
+  '_resources/CoronationHotel.png',
+  '_resources/1920_CoronationWalkWestSt.jpg',
+];
+let idx = 0;
+
+const container = document.getElementById('containerPhoto');
+const frame = document.getElementById('frame');
+const img = document.getElementById('photo');
+
+function classify(w, h) {
+  const r = w / h;
+  if (r > 1.2) return 'landscape';
+  if (r < 0.85) return 'portrait';
+  return 'square';
+}
+
+function load(i) {
+  img.src = photos[i];
+  img.onload = () => {
+    const aspect = classify(img.naturalWidth, img.naturalHeight);
+    frame.classList.remove('portrait', 'landscape', 'square');
+    frame.classList.add(aspect);
+  };
+}
+
+function play() {
+  container.classList.remove('active');
+  void container.offsetWidth;
+  container.classList.add('active');
+}
+
+function reset() {
+  container.classList.remove('active');
+}
+
+document.getElementById('btnPlay').addEventListener('click', play);
+document.getElementById('btnReset').addEventListener('click', reset);
+document.getElementById('btnGrid').addEventListener('click', () =>
+  document.getElementById('gridOverlay').classList.toggle('visible'));
+document.getElementById('btnSwap').addEventListener('click', () => {
+  idx = (idx + 1) % photos.length;
+  reset();
+  load(idx);
+});
+
+load(0);
+</script>
+
+</body>
+</html>
