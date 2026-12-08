@@ -75,7 +75,6 @@ body {
 #cesiumContainer {
   position: fixed;
   z-index: 0;
-  overflow: hidden;
   transition: filter 1.2s ease;
 }
 
@@ -384,7 +383,7 @@ body {
 
 /* ---- HOTSPOTS (positioned on body in viewport coords) ---- */
 .hotspot {
-  position: absolute;
+  position: fixed;
   transform: translate(-50%, -100%);
   cursor: pointer;
   pointer-events: auto;
@@ -768,7 +767,7 @@ function buildHotspots() {
       <div class="hotspot-stem"></div>
     `;
     el.addEventListener('click', () => onHotspotClick(b));
-    cesiumContainer.appendChild(el);
+    document.body.appendChild(el);
     hotspotElements.set(b.id, el);
     buildingCartesians.set(b.id, Cesium.Cartesian3.fromDegrees(b.lon, b.lat, b.altitude + MARKER_OFFSET));
   });
@@ -795,6 +794,7 @@ function resampleHeights() {
 
 function updateHotspotPositions() {
   resampleHeights();
+  const cesiumRect = cesiumContainer.getBoundingClientRect();
 
   BUILDINGS.forEach((b) => {
     const el = hotspotElements.get(b.id);
@@ -810,9 +810,12 @@ function updateHotspotPositions() {
     const dot = Cesium.Cartesian3.dot(viewer.camera.directionWC, toPin);
     if (dot < 0) { el.style.display = 'none'; return; }
 
+    const pinY = screen.y + cesiumRect.top;
+    if (pinY > cesiumRect.bottom) { el.style.display = 'none'; return; }
+
     el.style.display = 'block';
-    el.style.left = screen.x + 'px';
-    el.style.top = screen.y + 'px';
+    el.style.left = (screen.x + cesiumRect.left) + 'px';
+    el.style.top = pinY + 'px';
   });
 }
 
