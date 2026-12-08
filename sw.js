@@ -1,11 +1,9 @@
-const CACHE_NAME = 'lord-street-v1';
+const CACHE_NAME = 'lord-street-v2';
 
 const PRECACHE = [
   'interface.html',
   'interface_ui/_resources/tokens.css',
   'interface_ui/_resources/fonts/OPTIPermanent-Headline.otf',
-  'lib/cesium/Cesium.js',
-  'lib/cesium/widgets.css',
   'lib/fonts/inter-latin.woff2',
   'lib/fonts/inter-latin-ext.woff2',
   '_resources/logo_SouthportNow&Then.svg',
