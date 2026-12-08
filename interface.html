@@ -556,12 +556,13 @@ const canvasEl = document.getElementById('canvas');
 const mapArea = document.getElementById('mapArea');
 const cesiumContainer = document.getElementById('cesiumContainer');
 const infoEl = document.getElementById('info');
+const APP_VERSION = '1.0.1';
 let currentScale = 1;
 
 function fitCanvas() {
   currentScale = Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H);
   canvasEl.style.transform = `scale(${currentScale})`;
-  infoEl.textContent = `${CANVAS_W}×${CANVAS_H} → ${Math.round(currentScale * 100)}%`;
+  infoEl.textContent = `v${APP_VERSION} | ${CANVAS_W}×${CANVAS_H} → ${Math.round(currentScale * 100)}%`;
   positionCesium();
 }
 
