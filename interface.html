@@ -741,6 +741,9 @@ async function initCesium(googleKey) {
       document.getElementById('loader').classList.add('hidden');
       buildHotspots();
       setDefaultContent();
+      infoEl.textContent += ' | ' + hotspotElements.size + ' hotspots | cesium: ' +
+        Math.round(cesiumContainer.getBoundingClientRect().width) + 'x' +
+        Math.round(cesiumContainer.getBoundingClientRect().height);
     }
   });
 }
@@ -1044,7 +1047,9 @@ document.getElementById('closeBtn').addEventListener('click', closeDetail);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.getRegistrations().then(regs => {
+    regs.forEach(r => r.unregister());
+  });
 }
 </script>
 </body>
