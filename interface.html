@@ -678,14 +678,6 @@ async function initCesium(googleKey) {
   viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#0a0a0c');
 
   try {
-    const testUrl = 'https://tile.googleapis.com/v1/3dtiles/root.json?key=' + googleKey;
-    const testResp = await fetch(testUrl);
-    if (!testResp.ok) {
-      const body = await testResp.text();
-      console.error('Direct tile test:', testResp.status, body);
-      document.getElementById('loader').textContent = 'Tile API error ' + testResp.status + ': ' + body.substring(0, 200);
-      return;
-    }
     const tileset = await Cesium.createGooglePhotorealistic3DTileset(
       { key: googleKey },
       { showCreditsOnScreen: true }
@@ -741,9 +733,6 @@ async function initCesium(googleKey) {
       document.getElementById('loader').classList.add('hidden');
       buildHotspots();
       setDefaultContent();
-      infoEl.textContent += ' | ' + hotspotElements.size + ' hotspots | cesium: ' +
-        Math.round(cesiumContainer.getBoundingClientRect().width) + 'x' +
-        Math.round(cesiumContainer.getBoundingClientRect().height);
     }
   });
 }
@@ -789,8 +778,6 @@ function resampleHeights() {
 function updateHotspotPositions() {
   resampleHeights();
   const cesiumRect = cesiumContainer.getBoundingClientRect();
-  const dpr = viewer.canvas.width / viewer.canvas.clientWidth;
-  let vis = 0, noScreen = 0, behind = 0, clipped = 0, firstY = '-';
 
   BUILDINGS.forEach((b) => {
     const el = hotspotElements.get(b.id);
@@ -799,25 +786,20 @@ function updateHotspotPositions() {
     const cartesian = buildingCartesians.get(b.id);
     const screen = Cesium.SceneTransforms.worldToWindowCoordinates(viewer.scene, cartesian);
 
-    if (!screen) { el.style.display = 'none'; noScreen++; return; }
+    if (!screen) { el.style.display = 'none'; return; }
 
     const cameraPos = viewer.camera.positionWC;
     const toPin = Cesium.Cartesian3.subtract(cartesian, cameraPos, new Cesium.Cartesian3());
     const dot = Cesium.Cartesian3.dot(viewer.camera.directionWC, toPin);
-    if (dot < 0) { el.style.display = 'none'; behind++; return; }
+    if (dot < 0) { el.style.display = 'none'; return; }
 
-    const sx = screen.x / dpr;
-    const sy = screen.y / dpr;
-    const pinY = sy + cesiumRect.top;
+    const pinY = screen.y + cesiumRect.top;
+    if (pinY > cesiumRect.bottom) { el.style.display = 'none'; return; }
 
-    vis++;
     el.style.display = 'block';
-    el.style.left = (sx + cesiumRect.left) + 'px';
+    el.style.left = (screen.x + cesiumRect.left) + 'px';
     el.style.top = pinY + 'px';
-    if (vis === 1) firstY = Math.round(sy);
   });
-  const c = viewer.canvas;
-  infoEl.textContent = `1stY:${firstY} cH:${Math.round(cesiumRect.height)} cvs:${c.width}x${c.height} cli:${c.clientWidth}x${c.clientHeight} db:${viewer.scene.drawingBufferWidth}x${viewer.scene.drawingBufferHeight} wDPR:${window.devicePixelRatio}`;
 }
 
 // ============================================================================
@@ -1054,9 +1036,7 @@ document.getElementById('closeBtn').addEventListener('click', closeDetail);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(regs => {
-    regs.forEach(r => r.unregister());
-  });
+  navigator.serviceWorker.register('sw.js');
 }
 </script>
 </body>

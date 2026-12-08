@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lord-street-v2';
+const CACHE_NAME = 'lord-street-v3';
 
 const PRECACHE = [
   'interface.html',
