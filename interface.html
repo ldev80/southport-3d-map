@@ -558,7 +558,7 @@ const canvasEl = document.getElementById('canvas');
 const mapArea = document.getElementById('mapArea');
 const cesiumContainer = document.getElementById('cesiumContainer');
 const infoEl = document.getElementById('info');
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 let currentScale = 1;
 
 function fitCanvas() {
@@ -798,9 +798,7 @@ function resampleHeights() {
 function updateHotspotPositions() {
   resampleHeights();
   const cesiumRect = cesiumContainer.getBoundingClientRect();
-  const cvs = viewer.scene.canvas;
-  const dprCorrection = window.devicePixelRatio / (cvs.width / cvs.clientWidth || 1);
-  let vis = 0, clip = 0, firstY = null;
+  let vis = 0, clip = 0, minY = Infinity, maxY = -Infinity;
 
   BUILDINGS.forEach((b) => {
     const el = hotspotElements.get(b.id);
@@ -816,20 +814,19 @@ function updateHotspotPositions() {
     const dot = Cesium.Cartesian3.dot(viewer.camera.directionWC, toPin);
     if (dot < 0) { el.style.display = 'none'; return; }
 
-    const adjX = screen.x / dprCorrection;
-    const adjY = screen.y / dprCorrection;
-    if (firstY === null) firstY = Math.round(screen.y);
+    if (screen.y < minY) minY = screen.y;
+    if (screen.y > maxY) maxY = screen.y;
 
-    const pinY = adjY + cesiumRect.top;
+    const pinY = screen.y + cesiumRect.top;
     if (pinY > cesiumRect.bottom) { clip++; el.style.display = 'none'; return; }
 
     vis++;
     el.style.display = 'block';
-    el.style.left = (adjX + cesiumRect.left) + 'px';
+    el.style.left = (screen.x + cesiumRect.left) + 'px';
     el.style.top = pinY + 'px';
   });
 
-  infoEl.textContent = `v${APP_VERSION} | VIS:${vis} CLIP:${clip} 1stY:${firstY} DPR:${dprCorrection.toFixed(1)} CH:${cvs.clientHeight} BH:${cvs.height}`;
+  infoEl.textContent = `v${APP_VERSION} | VIS:${vis} CLIP:${clip} minY:${Math.round(minY)} maxY:${Math.round(maxY)} CT:${Math.round(cesiumRect.top)} CB:${Math.round(cesiumRect.bottom)} CH:${Math.round(cesiumRect.height)}`;
 }
 
 // ============================================================================
