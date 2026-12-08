@@ -484,6 +484,12 @@ body.detail-active .hotspot {
   z-index: 200;
   pointer-events: none;
 }
+#contentMask {
+  position: fixed;
+  z-index: 5;
+  background: var(--col-panel);
+  pointer-events: none;
+}
 #fullscreenBtn {
   position: fixed;
   top: 12px;
@@ -544,6 +550,7 @@ body.detail-active .hotspot {
 </div>
 
 <div class="info" id="info"></div>
+<div id="contentMask"></div>
 <button id="fullscreenBtn" aria-label="Fullscreen">&#x26F6;</button>
 
 <script>
@@ -571,6 +578,12 @@ function positionCesium() {
   cesiumContainer.style.top = rect.top + 'px';
   cesiumContainer.style.width = rect.width + 'px';
   cesiumContainer.style.height = rect.height + 'px';
+  const cRect = document.getElementById('content').getBoundingClientRect();
+  const mask = document.getElementById('contentMask');
+  mask.style.left = cRect.left + 'px';
+  mask.style.top = cRect.top + 'px';
+  mask.style.width = cRect.width + 'px';
+  mask.style.height = cRect.height + 'px';
 }
 
 fitCanvas();
@@ -795,7 +808,6 @@ function resampleHeights() {
 function updateHotspotPositions() {
   resampleHeights();
   const cesiumRect = cesiumContainer.getBoundingClientRect();
-  const contentTop = document.getElementById('content').getBoundingClientRect().top;
 
   BUILDINGS.forEach((b) => {
     const el = hotspotElements.get(b.id);
@@ -813,7 +825,6 @@ function updateHotspotPositions() {
 
     const pinX = screen.x + cesiumRect.left;
     const pinY = screen.y + cesiumRect.top;
-    if (pinY > contentTop) { el.style.display = 'none'; return; }
 
     el.style.display = 'block';
     el.style.left = pinX + 'px';
