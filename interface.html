@@ -673,6 +673,14 @@ async function initCesium(googleKey) {
   viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#0a0a0c');
 
   try {
+    const testUrl = 'https://tile.googleapis.com/v1/3dtiles/root.json?key=' + googleKey;
+    const testResp = await fetch(testUrl);
+    if (!testResp.ok) {
+      const body = await testResp.text();
+      console.error('Direct tile test:', testResp.status, body);
+      document.getElementById('loader').textContent = 'Tile API error ' + testResp.status + ': ' + body.substring(0, 200);
+      return;
+    }
     const tileset = await Cesium.createGooglePhotorealistic3DTileset(
       { key: googleKey },
       { showCreditsOnScreen: true }
