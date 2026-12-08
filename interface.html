@@ -790,7 +790,7 @@ function updateHotspotPositions() {
   resampleHeights();
   const cesiumRect = cesiumContainer.getBoundingClientRect();
   const dpr = viewer.canvas.width / viewer.canvas.clientWidth;
-  let vis = 0, noScreen = 0, behind = 0, clipped = 0;
+  let vis = 0, noScreen = 0, behind = 0, clipped = 0, firstY = '-';
 
   BUILDINGS.forEach((b) => {
     const el = hotspotElements.get(b.id);
@@ -809,14 +809,14 @@ function updateHotspotPositions() {
     const sx = screen.x / dpr;
     const sy = screen.y / dpr;
     const pinY = sy + cesiumRect.top;
-    if (pinY > cesiumRect.bottom) { el.style.display = 'none'; clipped++; return; }
 
     vis++;
     el.style.display = 'block';
     el.style.left = (sx + cesiumRect.left) + 'px';
     el.style.top = pinY + 'px';
+    if (vis === 1) firstY = Math.round(sy);
   });
-  infoEl.textContent = `vis:${vis} clip:${clipped} dpr:${dpr.toFixed(1)}`;
+  infoEl.textContent = `vis:${vis} 1stY:${firstY} cH:${Math.round(cesiumRect.height)} cT:${Math.round(cesiumRect.top)}`;
 }
 
 // ============================================================================
