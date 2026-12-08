@@ -816,7 +816,8 @@ function updateHotspotPositions() {
     el.style.top = pinY + 'px';
     if (vis === 1) firstY = Math.round(sy);
   });
-  infoEl.textContent = `vis:${vis} 1stY:${firstY} cH:${Math.round(cesiumRect.height)} cT:${Math.round(cesiumRect.top)}`;
+  const c = viewer.canvas;
+  infoEl.textContent = `1stY:${firstY} cH:${Math.round(cesiumRect.height)} cvs:${c.width}x${c.height} cli:${c.clientWidth}x${c.clientHeight} db:${viewer.scene.drawingBufferWidth}x${viewer.scene.drawingBufferHeight} wDPR:${window.devicePixelRatio}`;
 }
 
 // ============================================================================
