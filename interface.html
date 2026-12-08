@@ -789,6 +789,7 @@ function resampleHeights() {
 function updateHotspotPositions() {
   resampleHeights();
   const cesiumRect = cesiumContainer.getBoundingClientRect();
+  const dpr = viewer.canvas.width / viewer.canvas.clientWidth;
   let vis = 0, noScreen = 0, behind = 0, clipped = 0;
 
   BUILDINGS.forEach((b) => {
@@ -805,15 +806,17 @@ function updateHotspotPositions() {
     const dot = Cesium.Cartesian3.dot(viewer.camera.directionWC, toPin);
     if (dot < 0) { el.style.display = 'none'; behind++; return; }
 
-    const pinY = screen.y + cesiumRect.top;
+    const sx = screen.x / dpr;
+    const sy = screen.y / dpr;
+    const pinY = sy + cesiumRect.top;
     if (pinY > cesiumRect.bottom) { el.style.display = 'none'; clipped++; return; }
 
     vis++;
     el.style.display = 'block';
-    el.style.left = (screen.x + cesiumRect.left) + 'px';
+    el.style.left = (sx + cesiumRect.left) + 'px';
     el.style.top = pinY + 'px';
   });
-  infoEl.textContent = `vis:${vis} noScr:${noScreen} behind:${behind} clip:${clipped} cBot:${Math.round(cesiumRect.bottom)}`;
+  infoEl.textContent = `vis:${vis} clip:${clipped} dpr:${dpr.toFixed(1)}`;
 }
 
 // ============================================================================
