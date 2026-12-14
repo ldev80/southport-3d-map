@@ -3,6 +3,7 @@
 .playwright-mcp/
 _resources/*
 !_resources/logo_SouthportNow&Then.svg
+!_resources/icon_close.svg
 interface_ui/_resources/*
 !interface_ui/_resources/tokens.css
 !interface_ui/_resources/fonts/
