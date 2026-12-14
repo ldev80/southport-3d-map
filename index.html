@@ -401,6 +401,21 @@
     display: block;
   }
 
+  .viewer-description {
+    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 540px;
+    text-align: center;
+    margin: 0;
+  }
+
+  .viewer-description:empty {
+    display: none;
+  }
+
   /* ---- API key prompt ---- */
   .key-prompt {
     position: absolute;
@@ -517,6 +532,7 @@
     .viewer-name { font-size: 1.1rem; letter-spacing: 0.3em; }
     .viewer-date-range { font-size: 0.8rem; letter-spacing: 0.3em; }
     .viewer-date { font-size: 0.8rem; letter-spacing: 0.3em; }
+    .viewer-description { font-size: 0.8rem; max-width: 100%; }
   }
 </style>
 </head>
@@ -547,6 +563,7 @@
     <div class="viewer-footer">
       <span class="viewer-date" id="viewerDate"></span>
     </div>
+    <p class="viewer-description" id="viewerDescription"></p>
   </div>
 </div>
 
@@ -579,7 +596,7 @@ const BUILDINGS = [
     id: 'wellington-terrace', name: 'Wellington Terrace',
     lat: 53.64438316, lon: -3.011374476, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Wellington Terrace', start: null, end: null, photos: [
+      { name: 'Wellington Terrace', start: null, end: null, description: 'A terrace of eight houses dating from 1818, among the earliest buildings on Lord Street. Described in an 1820 guide as "elevated on an embankment and quite handsome," the Grade II listed terrace is built of white painted scored stucco with a slate roof.', photos: [
         { url: 'images/LordSt/Wellington Terrace/1880.webp', year: 1880 }
       ]}
     ]
@@ -588,13 +605,13 @@ const BUILDINGS = [
     id: 'regal-cinema', name: 'Regal Cinema',
     lat: 53.6446901, lon: -3.010693379, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Regal Cinema', start: 1938, end: 1962, photos: [
+      { name: 'Regal Cinema', start: 1938, end: 1962, description: 'Art Deco cinema designed by architect William R. Glen, opened 5 December 1938 on the corner of Lord Street and Wellington Street. Glen fit a large auditorium onto a tight plot of land, creating one of the most striking cinema facades on the street.', photos: [
         { url: 'images/LordSt/Regal Cinema/1938.png', year: 1938 },
         { url: 'images/LordSt/Regal Cinema/1945.webp', year: 1945 },
         { url: 'images/LordSt/Regal Cinema/1950.jpg', year: 1950 },
         { url: 'images/LordSt/Regal Cinema/1952.jpg', year: 1952 }
       ]},
-      { name: 'ABC Cinema', start: 1962, end: 1987, photos: [
+      { name: 'ABC Cinema', start: 1962, end: 1987, description: 'The Regal was taken over by the ABC circuit and renamed. It continued as a single-screen cinema until closure in 1987, after which the building was demolished and replaced by a block of flats.', photos: [
         { url: 'images/LordSt/Regal Cinema/1979.jpeg', year: 1979 }
       ]}
     ]
@@ -603,7 +620,7 @@ const BUILDINGS = [
     id: 'lord-st-station', name: 'Lord St Railway Station',
     lat: 53.64493891, lon: -3.012235937, altitude: 25, side: 'west',
     timeline: [
-      { name: 'Lord St Railway Station', start: 1884, end: 1959, photos: [
+      { name: 'Lord St Railway Station', start: 1884, end: 1959, description: 'Opened 1 September 1884 as the northern terminus of the Southport and Cheshire Lines Extension Railway from Aintree. The station had five platforms and was built partly to tap the holiday trade. It closed to passengers on 7 January 1952. The building was later used by Ribble Buses, then as a supermarket, and has since been converted into a hotel.', photos: [
         { url: 'images/LordSt/Lord St Railway Station/1930.jpg', year: 1930 }
       ]}
     ]
@@ -612,22 +629,22 @@ const BUILDINGS = [
     id: 'opera-house', name: 'Opera House',
     lat: 53.64535053, lon: -3.011828719, altitude: 25, side: 'west',
     timeline: [
-      { name: 'Opera House', start: 1891, end: 1929, photos: [
+      { name: 'Opera House', start: 1891, end: 1929, description: 'Designed by the celebrated theatre architect Frank Matcham, the Opera House opened on 7 September 1891 at a cost of £20,000, seating 1,492. It hosted performers including Ellen Terry and Sir Henry Irving before being destroyed by fire in December 1929.', photos: [
         { url: 'images/LordSt/Opera House/1920.jpg', year: 1920 },
         { url: 'images/LordSt/Opera House/1929.jpg', year: 1929 },
         { url: 'images/LordSt/Opera House/1929.png', year: 1929 }
       ]},
-      { name: 'Garrick Theatre', start: 1930, end: 1962, photos: [] },
-      { name: 'Essoldo Bingo Hall', start: 1963, end: 1984, photos: [] },
-      { name: 'Top Rank Bingo', start: 1984, end: 2020, photos: [] }
+      { name: 'Garrick Theatre', start: 1930, end: 1962, description: 'Built 1930–1932 by Southport architect George Tonge to replace the fire-ravaged Opera House. Named after the actor David Garrick, it opened 19 December 1932 in a striking Art Deco style. The Grade II listed building was acquired by Essoldo Cinemas in 1957 and converted for film screenings.', photos: [] },
+      { name: 'Essoldo Bingo Hall', start: 1963, end: 1984, description: 'After closing as a cinema on 16 November 1963, the former Garrick Theatre was converted into a bingo hall, a fate shared by many grand entertainment venues across Britain during this period.', photos: [] },
+      { name: 'Top Rank Bingo', start: 1984, end: 2020, description: 'The bingo operation continued under the Top Rank name. The building has since stood empty, though plans have been proposed to convert the Grade II listed structure into a hotel with a swimming pool, spa, restaurant, bar and twelve apartments.', photos: [] }
     ]
   },
   {
     id: 'empire-theatre', name: 'Empire Picture Theatre',
     lat: 53.64571077, lon: -3.011001364, altitude: 25, side: 'west',
     timeline: [
-      { name: 'Empire Picture Theatre', start: 1908, end: 1921, photos: [] },
-      { name: 'Scala', start: 1921, end: 1962, photos: [
+      { name: 'Empire Picture Theatre', start: 1908, end: 1921, description: 'Rebuilt in 1908 to the plans of architect George E. Tonge, the Empire Theatre reopened on 10 March 1913 as the Empire Picture Theatre showing films. By around 1920 it had been renamed the West End Cinema before its next transformation.', photos: [] },
+      { name: 'Scala', start: 1921, end: 1962, description: 'Acquired by Alfred Levy in September 1921 and renamed the Scala Cinema, the venue seated 1,200. It briefly reopened as a live theatre on Easter Monday 1939 with "Arcadian Follies" before reverting to cinema use. Listed in the 1942 Kinematograph Year Book with 1,043 seats.', photos: [
         { url: 'images/LordSt/Scala/1940.avif', year: 1940 }
       ]}
     ]
@@ -636,21 +653,21 @@ const BUILDINGS = [
     id: 'picturedrome', name: 'Picturedrome',
     lat: 53.64603635, lon: -3.008331168, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Picturedrome', start: 1910, end: 1933, photos: [
+      { name: 'Picturedrome', start: 1910, end: 1933, description: 'Opened in May 1910 as the first purpose-built cinema in Southport, and reportedly one of the earliest near Liverpool. The building stood at 80 Lord Street and helped establish the street as a centre for entertainment.', photos: [
         { url: 'images/LordSt/Picturedrome/1910.jpg', year: 1910 }
       ]},
-      { name: 'Forum Cinema', start: 1933, end: 1957, photos: [] }
+      { name: 'Forum Cinema', start: 1933, end: 1957, description: 'The Picturedrome closed in April 1933 and was remodelled by architect G.E. Salt in an Art Deco style, reopening as the Forum Cinema in May 1933 with a reduced capacity of 480 seats. It closed around 1952 and was demolished in August 1957. Forum Court flats now occupy the site.', photos: [] }
     ]
   },
   {
     id: 'picture-palace', name: 'Picture Palace',
     lat: 53.646606, lon: -3.007261523, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Picture Palace', start: 1911, end: 1929, photos: [] },
-      { name: 'Palace Cinema', start: 1930, end: 1971, photos: [
+      { name: 'Picture Palace', start: 1911, end: 1929, description: 'Opened 29 May 1911 at 98 Lord Street, designed by local architect George E. Tonge in an Edwardian Baroque style. One of the earliest purpose-built cinemas in the country, it closed for major reconstruction in 1929.', photos: [] },
+      { name: 'Palace Cinema', start: 1930, end: 1971, description: 'Reopened 3 March 1930 after extensive reconstruction, with seating for 1,053. In 1958 the Palace became the first independently operated cinema in the UK to screen "Around the World in Eighty Days," which ran for eleven weeks.', photos: [
         { url: 'images/LordSt/Picture Palace/1930.jpg', year: 1930 }
       ]},
-      { name: 'Classic Cinema', start: 1972, end: 2003, photos: [
+      { name: 'Classic Cinema', start: 1972, end: 2003, description: 'Taken over by the Classic Cinemas chain and renamed in 1972. The cinema finally closed in January 2003 and the building was controversially demolished in 2005 despite being a Grade II listed building and one of the earliest surviving purpose-built cinemas.', photos: [
         { url: 'images/LordSt/Picture Palace/2002.jpg', year: 2002 }
       ]}
     ]
@@ -659,14 +676,14 @@ const BUILDINGS = [
     id: 'atkinson-library', name: 'Atkinson Library',
     lat: 53.64697254, lon: -3.00640958, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Atkinson Library', start: null, end: null, photos: [] }
+      { name: 'Atkinson Library', start: null, end: null, description: 'Opened in 1878, funded by cotton manufacturer William Atkinson who donated approximately £15,000 for its construction. Designed by Waddington and Son of Burnley, it was extended in 1923–24 by incorporating an adjacent bank. Now part of The Atkinson cultural centre, it is Grade II listed.', photos: [] }
     ]
   },
   {
     id: 'cambridge-hall', name: 'Cambridge Hall',
     lat: 53.64725706, lon: -3.005923232, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Cambridge Hall', start: null, end: null, photos: [
+      { name: 'Cambridge Hall', start: null, end: null, description: 'Built 1871–1874 by Maxwell and Tuke of Manchester at a cost of £40,000, its foundation stone was laid by Princess Mary of Cambridge. Originally a public hall with a raised gallery on three sides, it stands between the Town Hall and the Atkinson. Grade II listed, it now operates as the Southport Arts Centre.', photos: [
         { url: 'images/LordSt/Cambridge Hall/1900.jpg', year: 1900 },
         { url: 'images/LordSt/Cambridge Hall/1913.jpg', year: 1913 }
       ]}
@@ -676,7 +693,7 @@ const BUILDINGS = [
     id: 'scarisbrick-avenue', name: 'Scarisbrick Avenue',
     lat: 53.64739865, lon: -3.007569652, altitude: 25, side: 'west',
     timeline: [
-      { name: 'Scarisbrick Avenue', start: null, end: null, photos: [
+      { name: 'Scarisbrick Avenue', start: null, end: null, description: 'The avenue was proposed in 1876 and constructed over the following decade, opening a route from Eastbank Street to the Promenade. The earlier Hesketh Arms, erected in 1821, was demolished to make way for the new Scarisbrick Hotel at the corner in 1890.', photos: [
         { url: 'images/LordSt/Scarisbrick Avenue/1888.jpeg', year: 1888 },
         { url: 'images/LordSt/Scarisbrick Avenue/1900.jpg', year: 1900 }
       ]}
@@ -686,14 +703,14 @@ const BUILDINGS = [
     id: 'town-hall', name: 'Town Hall',
     lat: 53.64752969, lon: -3.005535763, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Town Hall', start: null, end: null, photos: [] }
+      { name: 'Town Hall', start: null, end: null, description: 'Built 1852–1853 in the Palladian style by architect Thomas Withnell at a cost of about £4,500. The white painted stucco building was extended to the rear in 1859 and again in 1865. Grade II listed, it remains one of the finest Victorian civic buildings on Lord Street.', photos: [] }
     ]
   },
   {
     id: 'scarisbrick-hotel', name: 'Scarisbrick Hotel',
     lat: 53.64758293, lon: -3.007527607, altitude: 25, side: 'west',
     timeline: [
-      { name: 'Scarisbrick Hotel', start: null, end: null, photos: [
+      { name: 'Scarisbrick Hotel', start: null, end: null, description: 'The current Grade II listed building dates from 1890–91, designed by J.E. Sanders, replacing the earlier Hesketh Arms which had stood on the site since 1821. Charles Scarisbrick became ground landlord for much of Southport in 1846, lending his name to both the hotel and the adjacent avenue.', photos: [
         { url: 'images/LordSt/Scarisbrick Hotel/1860.png', year: 1860 },
         { url: 'images/LordSt/Scarisbrick Hotel/1890.avif', year: 1890 },
         { url: 'images/LordSt/Scarisbrick Hotel/1950.png', year: 1950 }
@@ -704,61 +721,61 @@ const BUILDINGS = [
     id: 'christ-church', name: 'Christ Church',
     lat: 53.64780844, lon: -3.00505313, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Christ Church', start: null, end: null, photos: [] }
+      { name: 'Christ Church', start: null, end: null, description: 'Southport\'s first parish church, built on land given by Robert Hesketh in 1821 and consecrated by the Bishop of Chester the same year. The church was later demolished in the late twentieth century and replaced by a new church incorporated into an apartment block.', photos: [] }
     ]
   },
   {
     id: 'palais-du-danse', name: 'Palais Du Danse',
     lat: 53.64804885, lon: -3.004611233, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Palais Du Danse', start: 1925, end: 1929, photos: [
+      { name: 'Palais Du Danse', start: 1925, end: 1929, description: 'Opened 29 May 1925, designed by Southport architect George E. Tonge. A purpose-built dance hall on Lord Street opposite London Square, it operated for just four years before being converted into a cinema.', photos: [
         { url: 'images/LordSt/Palais De Danse/1925.jpg', year: 1925 }
       ]},
-      { name: 'Trocadero Cinema', start: 1930, end: 1960, photos: [
+      { name: 'Trocadero Cinema', start: 1930, end: 1960, description: 'The Palais de Danse was reconstructed as the Trocadero Cinema in 1929–1930 by contractors Tomkinson and Sons. By 1942 it was listed in the Kinematograph Year Book with 1,357 seats. The Grade II listed building later became a Woolworth store.', photos: [
         { url: 'images/LordSt/Palais De Danse/1930.jpeg', year: 1930 }
       ]},
-      { name: 'Woolworth', start: 1960, end: 2008, photos: [] }
+      { name: 'Woolworth', start: 1960, end: 2008, description: 'The former Trocadero Cinema was converted into a Woolworth department store, one of two Woolworth branches in Southport. The store had a walkthrough connecting Lord Street to Chapel Street. It closed in 2008 when the Woolworths chain collapsed.', photos: [] }
     ]
   },
   {
     id: 'broadbents', name: 'Broadbents',
     lat: 53.64823059, lon: -3.006280169, altitude: 25, side: 'west',
     timeline: [
-      { name: 'Broadbents', start: null, end: null, photos: [] }
+      { name: 'Broadbents', start: null, end: null, description: 'Broadbent and Co. was one of Southport\'s grand department stores. The firm later merged with Boothroyds in the 1980s and the combined store operated from the Lord Street site before being absorbed into the Beales chain.', photos: [] }
     ]
   },
   {
     id: 'leyland-arcade', name: 'Leyland Arcade',
     lat: 53.64837409, lon: -3.006061505, altitude: 25, side: 'west',
     timeline: [
-      { name: 'Leyland Arcade', start: 1898, end: null, photos: [
+      { name: 'Leyland Arcade', start: 1898, end: null, description: 'Opened 1 October 1898, designed by architects Hurst and Bolshaw for Victorian entrepreneur John Humphrey Plummer, who owned most of the Lord Street shops. Named after Southport MP Sir Herbert Leyland, it originally housed 72 shops on two levels, with a bandstand where visitors paid a penny for a chair.', photos: [
         { url: 'images/LordSt/Leyland Arcade/1910.avif', year: 1910 }
       ]},
-      { name: 'Burton Arcade', start: null, end: null, photos: [] },
-      { name: 'Wayfarers Arcade', start: null, end: null, photos: [] }
+      { name: 'Burton Arcade', start: null, end: null, description: 'The arcade was renamed after the clothing firm Montague Burton took a prominent unit. A dispute with a West Street landowner meant the full arcade—intended to run from Lord Street to the Promenade—was never completed.', photos: [] },
+      { name: 'Wayfarers Arcade', start: null, end: null, description: 'The arcade\'s current and best-known name. Grade II listed, its Victorian shopfronts are described as spectacularly well preserved. An 1899 guidebook compared its layered shops to Chester\'s famous Rows. Acquired by Panther Securities PLC in 2016.', photos: [] }
     ]
   },
   {
     id: 'london-square', name: 'London Square',
     lat: 53.64870479, lon: -3.004313449, altitude: 25, side: 'east',
     timeline: [
-      { name: 'London Square', start: null, end: 1922, photos: [
+      { name: 'London Square', start: null, end: 1922, description: 'An open square on the east side of Lord Street that served as a civic gathering space before the war memorial was erected. The square marked a widening of the street and was a focal point for public events.', photos: [
         { url: 'images/LordSt/London Square/1900.jpg', year: 1900 },
         { url: 'images/LordSt/London Square/1910.jpg', year: 1910 }
       ]},
-      { name: 'Southport War Memorial', start: 1923, end: null, photos: [] }
+      { name: 'Southport War Memorial', start: 1923, end: null, description: 'Unveiled 18 November 1923 by the Earl of Derby, assisted by 320 children whose parents had been killed in the Great War. Designed by sculptor Herbert Tyson Smith and architects Grayson and Barnish, it consists of an obelisk flanked by two colonnades in the form of Greek temples. The names of 1,247 servicemen and three women are recorded.', photos: [] }
     ]
   },
   {
     id: 'palladium', name: 'Palladium',
     lat: 53.64922832, lon: -3.002357338, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Palladium', start: 1914, end: 1949, photos: [
+      { name: 'Palladium', start: 1914, end: 1949, description: 'Opened 3 January 1914 as a cine-variety theatre on Lord Street. The building suffered a serious fire in October 1925. It was rebuilt and reopened as the New Palladium Cinema on 1 October 1930, retaining the original facade. The 1930 rebuild was designed by W.E. Trent.', photos: [
         { url: 'images/LordSt/Palladium/1914.jpg', year: 1914 },
         { url: 'images/LordSt/Palladium/1930.jpg', year: 1930 }
       ]},
-      { name: 'Gaumont', start: 1950, end: 1961, photos: [] },
-      { name: 'Odeon Cinema', start: 1962, end: 1979, photos: [
+      { name: 'Gaumont', start: 1950, end: 1961, description: 'The Palladium was renamed the Gaumont in 1950 when it joined the Gaumont-British cinema circuit. It continued operating as a large single-screen cinema on Lord Street during the post-war era.', photos: [] },
+      { name: 'Odeon Cinema', start: 1962, end: 1979, description: 'Renamed the Odeon in 1962 when the Rank Organisation consolidated its cinema brands. It closed in 1979 and the building was demolished in 1980 to make way for a Sainsbury\'s supermarket.', photos: [
         { url: 'images/LordSt/Palladium/1970.webp', year: 1970 },
         { url: 'images/LordSt/Palladium/1979.jpeg', year: 1979 },
         { url: 'images/LordSt/Palladium/1980.jpg', year: 1980 }
@@ -769,10 +786,10 @@ const BUILDINGS = [
     id: 'grand-cinema', name: 'Grand Cinema',
     lat: 53.65115946, lon: -2.999604201, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Grand Cinema', start: 1923, end: 1966, photos: [
+      { name: 'Grand Cinema', start: 1923, end: 1966, description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent vitae velit at erat hendrerit placerat. Nunc vehicula ex in turpis fermentum, a tempor libero tincidunt.', photos: [
         { url: 'images/LordSt/Grand Cinema/1938.jpg', year: 1938 }
       ]},
-      { name: 'Grand Casino', start: 1967, end: 2007, photos: [] }
+      { name: 'Grand Casino', start: 1967, end: 2007, description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent vitae velit at erat hendrerit placerat. Nunc vehicula ex in turpis fermentum, a tempor libero tincidunt.', photos: [] }
     ]
   },
 
@@ -781,24 +798,24 @@ const BUILDINGS = [
     id: 'market-hall', name: 'Market Hall',
     lat: 53.64624526, lon: -3.006482641, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Market Hall', start: 1881, end: 1913, photos: [
+      { name: 'Market Hall', start: 1881, end: 1913, description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent vitae velit at erat hendrerit placerat. Nunc vehicula ex in turpis fermentum, a tempor libero tincidunt.', photos: [
         { url: 'images/ChapelSt/XXEastbankSt_MarketHall/1913_MarketHall.jpg', year: 1913 }
       ]},
-      { name: 'Southport Cooperative', start: 1934, end: 1981, photos: [
+      { name: 'Southport Cooperative', start: 1934, end: 1981, description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent vitae velit at erat hendrerit placerat. Nunc vehicula ex in turpis fermentum, a tempor libero tincidunt.', photos: [
         { url: 'images/ChapelSt/Southport Cooperative/19XX_SouthportCoOperative.png', year: 1950 }
       ]},
-      { name: 'McDonalds', start: 1982, end: 2014, photos: [] }
+      { name: 'McDonalds', start: 1982, end: 2014, description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent vitae velit at erat hendrerit placerat. Nunc vehicula ex in turpis fermentum, a tempor libero tincidunt.', photos: [] }
     ]
   },
   {
     id: 'congregational-church', name: 'Congregational Church',
     lat: 53.64651066, lon: -3.005887723, altitude: 25, side: 'west',
     timeline: [
-      { name: 'Congregational Church', start: 1823, end: 1964, photos: [
+      { name: 'Congregational Church', start: 1823, end: 1964, description: 'A chapel on Chapel Street whose graveyard was cleared in 1965 to make way for redevelopment. The congregation later joined with the English Presbyterian church to become part of the United Reformed Church in 1972.', photos: [
         { url: 'images/ChapelSt/Congregational Church/1900.jpg', year: 1900 },
         { url: 'images/ChapelSt/Congregational Church/1920.jpeg', year: 1920 }
       ]},
-      { name: 'Littlewoods', start: 1965, end: 2005, photos: [
+      { name: 'Littlewoods', start: 1965, end: 2005, description: 'A Littlewoods department store was built on the site after the church and its graveyard were cleared. The store occupied a prominent position on Chapel Street until the chain\'s closure.', photos: [
         { url: 'images/ChapelSt/Congregational Church/1965.png', year: 1965 },
         { url: 'images/ChapelSt/Congregational Church/1978.jpg', year: 1978 }
       ]}
@@ -808,21 +825,21 @@ const BUILDINGS = [
     id: 'barret-birtwhistle', name: 'Barret & Birtwhistle',
     lat: 53.64700045, lon: -3.004736051, altitude: 25, side: 'west',
     timeline: [
-      { name: 'Barret & Birtwhistle', start: 1871, end: null, photos: [
+      { name: 'Barret & Birtwhistle', start: 1871, end: null, description: 'A Victorian department store on Chapel Street. The firm did not survive the First World War and sold the building to Broadbent and Co., who reopened it in 1919.', photos: [
         { url: 'images/ChapelSt/Barretts %26 Birtwhistle/1900.webp', year: 1900 },
         { url: 'images/ChapelSt/Barretts %26 Birtwhistle/1910.jpg', year: 1910 }
       ]},
-      { name: 'Broadbents', start: 1919, end: null, photos: [] }
+      { name: 'Broadbents', start: 1919, end: null, description: 'Broadbent and Co. took over the former Barret and Birtwhistle premises in 1919, expanding by absorbing the neighbouring Bon Marche store. The Chapel Street branch was later sold to BHS when Broadbents merged with Boothroyds in the 1980s.', photos: [] }
     ]
   },
   {
     id: 'marks-spencers', name: 'Marks & Spencers',
     lat: 53.64731836, lon: -3.004235049, altitude: 25, side: 'west',
     timeline: [
-      { name: 'Marks & Spencers', start: 1910, end: 1971, photos: [
+      { name: 'Marks & Spencers', start: 1910, end: 1971, description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent vitae velit at erat hendrerit placerat. Nunc vehicula ex in turpis fermentum, a tempor libero tincidunt.', photos: [
         { url: 'images/ChapelSt/Marks %26 Spencers/1950.jpg', year: 1950 }
       ]},
-      { name: 'Woolworth', start: 1975, end: 2008, photos: [
+      { name: 'Woolworth', start: 1975, end: 2008, description: 'A large Woolworth store with a walkthrough connecting Chapel Street to Lord Street. It closed in 2008 along with the rest of the Woolworths chain across Britain.', photos: [
         { url: 'images/ChapelSt/Marks %26 Spencers/1975.jpg', year: 1975 }
       ]}
     ]
@@ -831,7 +848,7 @@ const BUILDINGS = [
     id: 'chapel-st-station', name: 'Southport Chapel St Station',
     lat: 53.64708801, lon: -3.003943531, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Southport Chapel St Station', start: 1848, end: null, photos: [
+      { name: 'Southport Chapel St Station', start: 1848, end: null, description: 'The Liverpool, Crosby and Southport Railway first reached Southport in July 1848 at a temporary terminus at Eastbank Street. The line was extended to the Chapel Street site in August 1851. At its largest the station had eleven regular platforms and two excursion platforms, serving as the main Lancashire and Yorkshire Railway terminus.', photos: [
         { url: 'images/ChapelSt/XXChapelSt_SouthportChapelStStation/1910.jpg', year: 1910 },
         { url: 'images/ChapelSt/XXChapelSt_SouthportChapelStStation/1920.avif', year: 1920 },
         { url: 'images/ChapelSt/XXChapelSt_SouthportChapelStStation/1930.jpg', year: 1930 },
@@ -845,35 +862,35 @@ const BUILDINGS = [
     id: 'winter-gardens', name: 'Winter Gardens',
     lat: 53.64660163, lon: -3.011992472, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Winter Gardens', start: 1874, end: 1929, photos: [
+      { name: 'Winter Gardens', start: 1874, end: 1929, description: 'Opened 16 September 1874 on what was then Southport\'s sea front, designed by Maxwell and Tuke of Manchester. The first of the seaside winter gardens intended for the mass leisure market, it took the form of two pavilions connected by a covered promenade. Frank Matcham\'s Opera House was added in 1891. Destroyed by fire in December 1929.', photos: [
         { url: 'images/Promenade/Winter Gardens/1900.jpg', year: 1900 },
         { url: 'images/Promenade/Winter Gardens/1920.jpg', year: 1920 }
       ]},
-      { name: 'Kingsway Cafe', start: 1934, end: 1961, photos: [
+      { name: 'Kingsway Cafe', start: 1934, end: 1961, description: 'Built on the former Winter Gardens grounds, the cafe was commissioned in the late 1920s by Lucy Watkinson, known locally as "Rabbit Lucy," and completed in 1931. The Kingsway became a well-known landmark on the former seafront site.', photos: [
         { url: 'images/Promenade/Winter Gardens/1930.jpg', year: 1930 }
       ]},
-      { name: 'Kingsway Casino', start: 1962, end: 2010, photos: [] }
+      { name: 'Kingsway Casino', start: 1962, end: 2010, description: 'The Kingsway later became a long-running nightclub and casino. The building was destroyed by a fire in 2010 when the roof caved in and the southwest facade collapsed onto the Kingsway road.', photos: [] }
     ]
   },
   {
     id: 'royal-hotel', name: 'Royal Hotel',
     lat: 53.64702913, lon: -3.010877587, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Royal Hotel', start: 1854, end: 1972, photos: [
+      { name: 'Royal Hotel', start: 1854, end: 1972, description: 'Designed by Thomas Withnell, the original Royal Hotel dates from 1853–1854 and was enlarged in 1865. During the Second World War the building served the Civil Service, and from 1942 to 1947 it became a Royal Naval Hospital.', photos: [
         { url: 'images/Promenade/Royal Hotel/1930.jpg', year: 1930 }
       ]},
-      { name: 'Royal Clifton Hotel', start: 1972, end: null, photos: [] }
+      { name: 'Royal Clifton Hotel', start: 1972, end: null, description: 'The Royal was connected to the neighbouring Clifton Hotel and renamed the Royal Clifton Hotel. The Grade II listed building has hosted generations of visitors and celebrities. It sits on the Promenade, about 100 metres from Lord Street.', photos: [] }
     ]
   },
   {
     id: 'windmill', name: 'Windmill',
     lat: 53.652025082443096, lon: -3.006254494, altitude: 25, side: 'west',
     timeline: [
-      { name: 'Windmill', start: null, end: 1929, photos: [
+      { name: 'Windmill', start: null, end: 1929, description: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Praesent vitae velit at erat hendrerit placerat. Nunc vehicula ex in turpis fermentum, a tempor libero tincidunt.', photos: [
         { url: 'images/Promenade/Windmill/1900.jpeg', year: 1900 },
         { url: 'images/Promenade/Windmill/1910.jpg', year: 1910 }
       ]},
-      { name: 'Floral Hall', start: 1930, end: 2023, photos: [
+      { name: 'Floral Hall', start: 1930, end: 2023, description: 'The Floral Hall Ballroom was built in 1930 and opened in 1932 in the centre of the North Marine Park on reclaimed land. The Southport Theatre was added around it in 1973. The entire complex was demolished in 2023 to make way for the Marine Lake Events Centre.', photos: [
         { url: 'images/Promenade/Windmill/1930.jpg', year: 1930 },
         { url: 'images/Promenade/Windmill/1960.jpg', year: 1960 }
       ]}
@@ -883,7 +900,7 @@ const BUILDINGS = [
     id: 'victoria-hotel', name: 'Victoria Hotel',
     lat: 53.64992015, lon: -3.007092259, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Victoria Hotel', start: 1865, end: 1971, photos: [
+      { name: 'Victoria Hotel', start: 1865, end: 1971, description: 'Built in 1865 on the Promenade at the corner of Neville Street. During the Second World War the building was used by the Civil Service, and from 1942 to 1947 it became a Royal Naval Hospital. Demolished in 1971, an apartment block now occupies the site.', photos: [
         { url: 'images/Promenade/Victoria Hotel/1915.jpg', year: 1915 }
       ]}
     ]
@@ -892,7 +909,7 @@ const BUILDINGS = [
     id: 'southport-pier', name: 'Southport Pier',
     lat: 53.65058814, lon: -3.008206203, altitude: 25, side: 'west',
     timeline: [
-      { name: 'Southport Pier', start: null, end: null, photos: [
+      { name: 'Southport Pier', start: null, end: null, description: 'Opened in August 1860, the oldest iron pier in England and the second longest in Great Britain at 1,108 metres. Designed by James Brunlees and built by W. and J. Galloway, it is considered the first true "pleasure pier" built for public enjoyment rather than as a landing stage. Grade II listed since 1975.', photos: [
         { url: 'images/Promenade/Southport Pier/1900.jpg', year: 1900 },
         { url: 'images/Promenade/Southport Pier/1910.jpg', year: 1910 },
         { url: 'images/Promenade/Southport Pier/1920.jpg', year: 1920 },
@@ -907,7 +924,7 @@ const BUILDINGS = [
     id: 'convalescent-home', name: 'Convalescent Home',
     lat: 53.65384404, lon: -3.003094435, altitude: 25, side: 'east',
     timeline: [
-      { name: 'Convalescent Home', start: null, end: null, photos: [
+      { name: 'Convalescent Home', start: null, end: null, description: 'Originally the Southport Convalescent Hospital and Sea Bathing Infirmary, built 1852–1853 by Thomas Withnell in a Gothic Revival style. Extended in 1862 and again in 1881–83. By 1899 it admitted more than 5,000 patients a year. The hospital closed in 1990 and was converted into Marine Gate Mansions luxury apartments. Grade II listed.', photos: [
         { url: 'images/Promenade/Convalescent Home/1900.jpg', year: 1900 }
       ]}
     ]
@@ -1241,6 +1258,7 @@ function showPhoto(b) {
   document.getElementById('viewerName').textContent = name;
   document.getElementById('viewerDateRange').textContent = entry ? formatDateRange(entry) : '';
   document.getElementById('viewerDate').textContent = `C. ${photo.year}`;
+  document.getElementById('viewerDescription').textContent = entry && entry.description ? entry.description : '';
   document.getElementById('photoViewer').classList.add('open');
   document.body.classList.add('viewer-active');
   document.getElementById('viewerClose').classList.add('visible');
