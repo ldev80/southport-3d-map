@@ -5,591 +5,588 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lord Street — A Vanished Boulevard</title>
 
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="manifest" href="manifest.json">
+
 <script src="https://cesium.com/downloads/cesiumjs/releases/1.140/Build/Cesium/Cesium.js"></script>
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.140/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="interface_ui/_resources/tokens.css">
 
 <style>
-  :root {
-    --bg: #f6eadd;
-    --frame-border: #302e27;
-    --frame-inner: #fff;
-    --ink: #302e27;
-    --paper: #f6eadd;
-    --accent: #302e27;
-    --era-text: #302e27;
-    --timeline-bg: #302e27;
-  }
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('lib/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('lib/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('lib/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('lib/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+@font-face {
+  font-family: 'OPTIPermanent-Headline';
+  src: url('interface_ui/_resources/fonts/OPTIPermanent-Headline.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
 
-  html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-  /* ---- 9-slice image frame ---- */
-  .frame {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 10;
-  }
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #000;
+  -webkit-font-smoothing: antialiased;
+}
 
-  .frame-corner {
-    position: absolute;
-    display: block;
-  }
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-  .frame-tl { top: 0; left: 0; width: 257px; height: 257px; }
-  .frame-tr { top: 0; right: 0; width: 257px; height: 257px; }
-  .frame-bl { bottom: 0; left: 0; width: 97px; height: 129px; }
-  .frame-br { bottom: 0; right: 0; width: 97px; height: 129px; }
+/* ---- CESIUM ---- */
+#cesiumContainer {
+  position: fixed;
+  z-index: 0;
+  transition: filter 1.2s ease;
+}
 
-  .frame-edge {
-    position: absolute;
-    background-size: 100% 100%;
-    background-repeat: no-repeat;
-  }
+.cesium-viewer-toolbar,
+.cesium-viewer-animationContainer,
+.cesium-viewer-timelineContainer,
+.cesium-viewer-bottom { display: none !important; }
+.cesium-widget-credits {
+  color: rgba(255,255,255,0.5) !important;
+  font-family: var(--font-body) !important;
+  font-size: 9px !important;
+}
 
-  .frame-top {
-    top: 0;
-    left: 257px;
-    right: 257px;
-    height: 86px;
-    background-image: url('images/html/frame_top_1.png');
-  }
+/* ---- SCALED CANVAS ---- */
+.canvas {
+  width: var(--canvas-w);
+  height: var(--canvas-h);
+  transform-origin: center center;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
 
-  .frame-bottom {
-    bottom: 0;
-    left: 97px;
-    right: 97px;
-    height: 99px;
-    background-image: url('images/html/frame_bottom.png');
-  }
+/* ---- MAP AREA (spacer — Cesium renders behind) ---- */
+#mapArea {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
 
-  .frame-left {
-    left: 0;
-    top: 257px;
-    bottom: 129px;
-    width: 69px;
-    background-image: url('images/html/frame_left.png');
-  }
+/* ---- BUILDING DETAIL OVERLAY ---- */
+.building-detail {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--margin);
+  gap: var(--space-md);
+}
 
-  .frame-right {
-    right: 0;
-    top: 257px;
-    bottom: 129px;
-    width: 69px;
-    background-image: url('images/html/frame_right.png');
-  }
+.building-detail::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 120%;
+  background: linear-gradient(to top, var(--col-bg) 20%, transparent 100%);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
 
-  /* ---- Map clipping frame ---- */
-  .map-frame {
-    position: absolute;
-    top: 86px;
-    bottom: 99px;
-    left: 69px;
-    right: 69px;
-    overflow: hidden;
-    z-index: 1;
-  }
+.building-detail.active::before {
+  opacity: 0.5;
+  pointer-events: auto;
+}
 
-  #cesiumContainer {
-    position: absolute;
-    inset: 0;
-    filter: sepia(1) saturate(0.4) contrast(1.1) brightness(0.9);
-    transition: filter 1.2s ease;
-  }
+/* Photo frame */
+.frame {
+  position: relative;
+  background: var(--col-frame);
+  transform: scale(0);
+  transform-origin: center center;
+}
 
-  /* Hide most Cesium chrome — keep credits only (required by Google ToS) */
-  .cesium-viewer-toolbar,
-  .cesium-viewer-animationContainer,
-  .cesium-viewer-timelineContainer,
-  .cesium-viewer-bottom { display: none !important; }
-  .cesium-widget-credits {
-    color: rgba(255, 255, 255, 0.7) !important;
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif !important;
-    font-size: 10px !important;
-  }
+.frame.portrait  { width: var(--span-3); aspect-ratio: 4 / 5; }
+.frame.landscape { width: var(--span-4); aspect-ratio: 16 / 9; }
+.frame.square    { width: var(--span-3); aspect-ratio: 1 / 1; }
 
-  /* ---- Header (hidden, replaced by artwork) ---- */
-  .masthead { display: none; }
-  .title-block { display: none; }
-  .eyebrow { display: none; }
-  h1 { display: none; }
-  h1 em { display: none; }
-  .meta { display: none; }
+.photo-mask {
+  position: absolute;
+  inset: var(--space-sm);
+  overflow: hidden;
+  transform: scale(0);
+  transform-origin: center center;
+}
 
-  /* ---- Header artwork (era-specific) ---- */
-  .header-artwork {
-    position: absolute;
-    top: 32px;
-    left: 50%;
-    transform: translateX(-50%);
-    height: 100px;
-    width: 500px;
-    z-index: 20;
-    pointer-events: none;
-  }
+.photo-mask img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transform: scale(1);
+  transform-origin: center center;
+}
 
-  .header-art {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    opacity: 0;
-    transition: opacity 0.8s ease;
-  }
+/* Title */
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
 
-  .header-art.active {
-    opacity: 1;
-  }
+.heading {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--col-text);
+  line-height: 0.75;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  width: max-content;
+  transform-origin: left top;
+}
 
-  /* ---- Era year numbers on sides ---- */
-  .era-year {
-    position: absolute;
-    z-index: 0;
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    font-weight: 700;
-    font-size: clamp(80px, 12vw, 180px);
-    color: var(--era-text);
-    pointer-events: none;
-    top: 50%;
-    line-height: 0.9;
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-    letter-spacing: -0.08em;
-  }
+.heading .letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(var(--space-lg));
+}
 
-  .era-year-start {
-    left: 0;
-    transform: translateY(-50%);
-  }
+.heading .letter.space {
+  width: 0.25em;
+}
 
-  .era-year-end {
-    right: 0;
-    transform: translateY(-50%);
-  }
+.container-built {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gutter);
+  opacity: 0;
+  transform: translateY(var(--space-lg));
+}
 
-  /* ---- Custom hotspot pin (rendered as HTML overlay, positioned by Cesium) ---- */
-  .hotspot {
-    position: absolute;
-    transform: translate(-50%, -100%);
-    cursor: pointer;
-    pointer-events: auto;
-    z-index: 5;
-    transition: transform 0.2s cubic-bezier(.2,.8,.2,1);
-    will-change: transform;
-  }
+.period {
+  font-family: var(--font-display);
+  font-size: var(--text-period);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: -0.06em;
+  color: var(--col-text);
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 
-  .hotspot:hover { transform: translate(-50%, -100%) scale(1.08); }
+.bar {
+  flex: 1;
+  background: var(--col-accent);
+}
 
-  .hotspot-thumb {
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 3px solid #fff;
-    box-shadow: 2px 2px 8px rgba(0,0,0,0.5);
-    transition: box-shadow 0.2s ease, border-color 0.2s ease;
-  }
+/* Close button */
+.close-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 15;
+  width: 128px;
+  height: 128px;
+  border-radius: 0;
+  border: none;
+  background: #fff;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  pointer-events: auto;
+  padding: 0;
+}
 
-  .hotspot:hover .hotspot-thumb {
-    border-color: var(--accent);
-    box-shadow: 2px 2px 8px rgba(0,0,0,0.5), 0 0 0 4px rgba(204, 0, 255, 0.4);
-  }
+.close-btn img {
+  width: 32px;
+  height: 32px;
+}
 
-  .hotspot-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+.close-btn.visible { display: flex; }
+.close-btn:hover { background: rgba(255,255,255,0.85); }
 
-  .hotspot-stem {
-    width: 1px;
-    height: 16px;
-    background: #000;
-    margin: 0 auto;
-  }
+/* ---- Animations ---- */
+.building-detail.active .frame {
+  animation: scale-in 333ms cubic-bezier(0, 0, 0.34, 1) forwards;
+}
 
-  /* No-photo dot marker */
-  .hotspot.no-photo .hotspot-thumb {
-    width: 24px;
-    height: 24px;
-    border: 2px solid #fff;
-    background: #666;
-  }
-  .hotspot.no-photo .hotspot-thumb img { display: none; }
-  .hotspot.no-photo .hotspot-stem { height: 8px; }
-  .hotspot.no-photo .hotspot-pulse { display: none; }
+.building-detail.active .photo-mask {
+  animation: scale-in 333ms cubic-bezier(0, 0, 0.34, 1) 100ms forwards;
+}
 
-  /* Pulsing ring to draw the eye */
-  .hotspot-pulse {
-    position: absolute;
-    top: 0; left: 50%;
-    transform: translate(-50%, 0);
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    border: 2px solid var(--accent);
-    opacity: 0;
-    animation: pulse 2.4s ease-out infinite;
-    pointer-events: none;
-  }
+.building-detail.active .photo-mask img {
+  animation:
+    photo-fade 967ms linear 100ms forwards,
+    photo-scale 2067ms cubic-bezier(0, 0, 0.34, 1) 100ms forwards;
+}
 
-  @keyframes pulse {
-    0% { transform: translate(-50%, 0) scale(0.8); opacity: 0.7; }
-    100% { transform: translate(-50%, 0) scale(2.2); opacity: 0; }
-  }
+.building-detail.active .letter {
+  animation: slide-in 200ms cubic-bezier(0.66, 0, 0.34, 1) forwards;
+}
 
-  /* ---- Footer bar (removed, replaced by frame) ---- */
-  .footer-bar { display: none; }
+.building-detail.active .container-built {
+  animation: slide-in 1000ms cubic-bezier(0, 0, 0.2, 1) forwards;
+}
 
-  /* ---- Era selector (pill timeline) ---- */
-  .era-selector {
-    position: absolute;
-    bottom: 32px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 20;
-    display: flex;
-    gap: 32px;
-    background: var(--timeline-bg);
-    border: none;
-    border-radius: 100px;
-    padding: 12px 24px;
-    box-shadow: none;
-  }
+@keyframes scale-in {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
 
-  .era-btn {
-    padding: 10px 18px;
-    background: transparent;
-    border: none;
-    border-radius: 100px;
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    letter-spacing: 0.3em;
-    cursor: pointer;
-    color: #fff;
-    transition: background 0.3s, color 0.3s;
-  }
+@keyframes photo-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
 
-  .era-btn:hover { background: rgba(255, 255, 255, 0.1); }
+@keyframes photo-scale {
+  from { transform: scale(1); }
+  to   { transform: scale(1.05); }
+}
 
-  .era-btn.active {
-    background: var(--bg);
-    color: var(--ink);
-  }
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(var(--space-lg)); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
-  /* ---- Photo lightbox (covers map frame) ---- */
-  .photo-viewer {
-    position: absolute;
-    inset: 0;
-    z-index: 15;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    background: rgba(0, 0, 0, 0.75);
-    border-radius: 0;
-    padding: 32px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.6s ease;
-  }
+/* ---- CONTENT PANEL ---- */
+.content {
+  width: var(--canvas-w);
+  height: 512px;
+  background: var(--col-panel);
+  padding: var(--margin);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  flex-shrink: 0;
+  pointer-events: auto;
+  position: relative;
+  z-index: 10;
+}
 
-  .photo-viewer.open {
-    opacity: 1;
-    pointer-events: auto;
-  }
+.hl {
+  width: 100%;
+  height: 4px;
+  background: var(--col-accent);
+}
 
-  /* Hide markers and timeline when overlay is open */
-  body.viewer-active .hotspot {
-    visibility: hidden;
-    pointer-events: none;
-  }
+.content-body {
+  display: flex;
+  gap: var(--gutter);
+  align-items: center;
+  flex: 1;
+}
 
-  body.viewer-active .era-selector {
-    display: none;
-  }
+.container-logo {
+  width: var(--span-2);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-  /* Close button — sits above the frame */
-  .viewer-close {
-    position: absolute;
-    top: 102px;
-    right: 85px;
-    width: 40px; height: 40px;
-    background: rgba(0, 0, 0, 0.5);
-    color: #fff;
-    border: 2px solid #fff;
-    border-radius: 50%;
-    cursor: pointer;
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    font-size: 22px;
-    line-height: 1;
-    z-index: 20;
-    transition: background 0.15s ease;
-    display: none;
-    align-items: center;
-    justify-content: center;
-  }
+.container-logo img {
+  width: 50%;
+  height: auto;
+}
 
-  .viewer-close.visible {
-    display: flex;
-  }
+.content-text {
+  width: var(--span-4);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+}
 
-  .viewer-close:hover { background: rgba(255,255,255,0.25); }
+.subheading {
+  font-family: var(--font-body);
+  font-size: var(--text-subheading);
+  font-weight: 400;
+  color: var(--col-text);
+  line-height: 1.2;
+}
 
-  .viewer-header {
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
+.description {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 400;
+  color: var(--col-text-secondary);
+  line-height: 1.4;
+}
 
-  .viewer-name {
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    font-weight: 500;
-    font-size: 1.5rem;
-    letter-spacing: 0.5em;
-    text-transform: uppercase;
-    color: #fff;
-    display: block;
-  }
+.caption {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: 400;
+  color: var(--col-text-tertiary);
+  line-height: 1.4;
+}
 
-  .viewer-date-range {
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    font-size: 1rem;
-    font-weight: 500;
-    letter-spacing: 0.5em;
-    color: #fff;
-    display: block;
-  }
+.content-text .line {
+  display: block;
+  opacity: 0;
+  transform: translateY(var(--space-lg));
+}
 
-  .photo-viewer img {
-    max-width: calc(100% - 32px);
-    max-height: 50vh;
-    display: block;
-    border: 8px solid #fff;
-    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
-  }
+.content.active .line {
+  animation: line-in 400ms cubic-bezier(0, 0, 0.34, 1) forwards;
+}
 
-  .viewer-footer {
-    text-align: center;
-  }
+@keyframes line-in {
+  from { opacity: 0; transform: translateY(var(--space-lg)); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
-  .viewer-date {
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    font-size: 1rem;
-    font-weight: 500;
-    letter-spacing: 0.5em;
-    color: #fff;
-    display: block;
-  }
+/* ---- HOTSPOTS (positioned on body in viewport coords) ---- */
+.hotspot {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 5;
+  transition: transform 0.2s cubic-bezier(.2,.8,.2,1);
+  will-change: transform;
+}
 
-  .viewer-description {
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    font-size: 0.9rem;
-    font-weight: 300;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.85);
-    max-width: 540px;
-    text-align: center;
-    margin: 0;
-  }
+.hotspot:hover { transform: translate(-50%, -100%) scale(1.08); }
 
-  .viewer-description:empty {
-    display: none;
-  }
+.hotspot-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(255,255,255,0.8);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
 
-  /* ---- API key prompt ---- */
-  .key-prompt {
-    position: absolute;
-    inset: 0;
-    z-index: 200;
-    background: var(--ink);
-    color: var(--paper);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 20px;
-  }
+.hotspot:hover .hotspot-thumb {
+  border-color: #fff;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.6), 0 0 0 4px rgba(255, 255, 255, 0.3);
+}
 
-  .key-prompt-inner {
-    max-width: 520px;
-    text-align: center;
-  }
+.hotspot-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
-  .key-prompt h2 {
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    font-weight: 400;
-    font-size: 36px;
-    margin-bottom: 8px;
-  }
+.hotspot-stem {
+  width: 1px;
+  height: 8px;
+  background: rgba(255,255,255,0.4);
+  margin: 0 auto;
+}
 
-  .key-prompt p {
-    font-size: 15px;
-    line-height: 1.6;
-    color: rgba(241, 235, 221, 0.75);
-    margin-bottom: 20px;
-  }
+.hotspot.no-photo .hotspot-thumb {
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.08);
+}
+.hotspot.no-photo .hotspot-thumb img { display: none; }
+.hotspot.no-photo .hotspot-stem { height: 8px; }
+.hotspot.no-photo .hotspot-pulse { display: none; }
 
-  .key-prompt code {
-    background: rgba(241, 235, 221, 0.08);
-    padding: 2px 6px;
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    font-size: 12px;
-    color: #f1ebdd;
-  }
+.hotspot-pulse {
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translate(-50%, 0);
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.5);
+  opacity: 0;
+  animation: pulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
 
-  .key-prompt input {
-    width: 100%;
-    padding: 12px 16px;
-    background: transparent;
-    border: 1px solid rgba(241, 235, 221, 0.3);
-    color: var(--paper);
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    font-size: 13px;
-    margin-bottom: 12px;
-  }
+@keyframes pulse {
+  0% { transform: translate(-50%, 0) scale(0.8); opacity: 0.5; }
+  100% { transform: translate(-50%, 0) scale(2.2); opacity: 0; }
+}
 
-  .key-prompt input:focus { outline: none; border-color: var(--accent); }
+body.detail-active .hotspot {
+  visibility: hidden;
+  pointer-events: none;
+}
 
-  .key-prompt button {
-    background: var(--accent);
-    color: var(--paper);
-    border: none;
-    padding: 12px 28px;
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: background 0.15s ease;
-  }
 
-  .key-prompt button:hover { background: #c44025; }
+/* ---- Loader ---- */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--col-bg);
+  color: rgba(255,255,255,0.4);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  letter-spacing: 0.15em;
+}
+.loader.hidden { display: none; }
 
-  .key-prompt small {
-    display: block;
-    margin-top: 18px;
-    font-size: 11px;
-    color: rgba(241, 235, 221, 0.5);
-    line-height: 1.5;
-  }
-
-  /* Loading spinner */
-  .loader {
-    position: absolute;
-    inset: 0;
-    z-index: 50;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--ink);
-    color: var(--paper);
-    font-family: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-    font-style: italic;
-    font-size: 22px;
-    letter-spacing: 0.05em;
-  }
-
-  .loader.hidden { display: none; }
-
-  /* Mobile */
-  @media (max-width: 768px) {
-    .frame-tl, .frame-tr { width: 128px; height: 128px; }
-    .frame-bl, .frame-br { width: 48px; height: 64px; }
-    .frame-top { left: 128px; right: 128px; height: 43px; }
-    .frame-bottom { left: 48px; right: 48px; height: 50px; }
-    .frame-left { top: 128px; bottom: 64px; width: 35px; }
-    .frame-right { top: 128px; bottom: 64px; width: 35px; }
-    .map-frame { top: 43px; bottom: 50px; left: 35px; right: 35px; }
-    .viewer-close { top: auto; right: auto; bottom: 66px; left: 50%; transform: translateX(-50%); }
-    .header-artwork { height: 50px; width: 260px; top: 16px; }
-    .era-year { font-size: clamp(40px, 10vh, 80px); }
-    .photo-viewer { padding: 24px 16px; }
-    .viewer-header { gap: 4px; }
-    .era-selector { bottom: 16px; gap: 12px; padding: 8px 16px; }
-    .era-btn { padding: 6px 10px; font-size: 10px; letter-spacing: 0.15em; }
-    .hotspot-thumb { width: 64px; height: 64px; }
-    .hotspot-pulse { width: 64px; height: 64px; }
-    .hotspot.no-photo .hotspot-thumb { width: 16px; height: 16px; }
-    .viewer-name { font-size: 1.1rem; letter-spacing: 0.3em; }
-    .viewer-date-range { font-size: 0.8rem; letter-spacing: 0.3em; }
-    .viewer-date { font-size: 0.8rem; letter-spacing: 0.3em; }
-    .viewer-description { font-size: 0.8rem; max-width: 100%; }
-  }
+.info {
+  position: fixed;
+  top: 16px;
+  left: 24px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  z-index: 200;
+  pointer-events: none;
+}
+#fullscreenBtn {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 200;
+  width: 36px;
+  height: 36px;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 4px;
+  color: rgba(255,255,255,0.7);
+  font-size: 18px;
+  cursor: pointer;
+  display: none;
+}
+#fullscreenBtn:hover { background: rgba(0,0,0,0.7); }
 </style>
 </head>
 <body>
 
-
 <div class="loader" id="loader">Approaching Southport…</div>
 
-<div class="frame">
-  <img class="frame-corner frame-tl" src="images/html/frame_top-left.png" alt="">
-  <img class="frame-corner frame-tr" src="images/html/frame_top-right.png" alt="">
-  <img class="frame-corner frame-bl" src="images/html/frame_bottom-left.png" alt="">
-  <img class="frame-corner frame-br" src="images/html/frame_bottom-right.png" alt="">
-  <div class="frame-edge frame-top"></div>
-  <div class="frame-edge frame-bottom"></div>
-  <div class="frame-edge frame-left"></div>
-  <div class="frame-edge frame-right"></div>
-</div>
-<div class="map-frame" id="mapFrame">
-  <div id="cesiumContainer"></div>
-  <!-- Photo lightbox -->
-  <div class="photo-viewer" id="photoViewer">
-    <div class="viewer-header">
-      <span class="viewer-name" id="viewerName"></span>
-      <span class="viewer-date-range" id="viewerDateRange"></span>
+<!-- Cesium viewer — actual viewport dimensions, behind the scaled canvas -->
+<div id="cesiumContainer"></div>
+
+<!-- Scaled canvas — 1640×2360 design space -->
+<div class="canvas" id="canvas">
+  <div id="mapArea">
+    <div class="building-detail" id="buildingDetail">
+      <div class="frame" id="frame">
+        <div class="photo-mask">
+          <img id="photo" src="" alt="">
+        </div>
+      </div>
+      <div class="title" id="title">
+        <div class="heading" id="heading"></div>
+        <div class="container-built" id="containerBuilt">
+          <div class="period" id="period"></div>
+          <div class="bar" id="bar"></div>
+        </div>
+      </div>
     </div>
-    <img id="viewerImg" src="" alt="">
-    <div class="viewer-footer">
-      <span class="viewer-date" id="viewerDate"></span>
+
+    <button class="close-btn" id="closeBtn" aria-label="Close"><img src="_resources/icon_close.svg" alt="Close"></button>
+
+  </div>
+
+  <div class="content" id="content">
+    <div class="hl"></div>
+    <div class="content-body">
+      <div class="container-logo">
+        <img src="_resources/logo_SouthportNow&amp;Then.svg" alt="Southport Then &amp; Now">
+      </div>
+      <div class="content-text" id="contentText"></div>
     </div>
-    <p class="viewer-description" id="viewerDescription"></p>
+    <div class="hl"></div>
   </div>
 </div>
 
-<button class="viewer-close" id="viewerClose" aria-label="Close">&times;</button>
-
-<div class="era-year era-year-start" id="eraYearStart">1800</div>
-<div class="era-year era-year-end" id="eraYearEnd">1915</div>
-
-<div class="header-artwork" id="headerArtwork">
-  <img class="header-art active" data-era="0" src="images/artwork/header_01.svg" alt="Southport">
-  <img class="header-art" data-era="1" src="images/artwork/header_02.svg" alt="Southport">
-  <img class="header-art" data-era="2" src="images/artwork/header_03.svg" alt="Southport">
-  <img class="header-art" data-era="3" src="images/artwork/header_04.svg" alt="Southport">
-</div>
-
-<!-- Era selector -->
-<div class="era-selector" id="eraSelector">
-  <button class="era-btn active" data-era="0">1800–1915</button>
-  <button class="era-btn" data-era="1">1916–1929</button>
-  <button class="era-btn" data-era="2">1930–1969</button>
-  <button class="era-btn" data-era="3">1970–1989</button>
-</div>
+<div class="info" id="info"></div>
+<button id="fullscreenBtn" aria-label="Fullscreen">&#x26F6;</button>
 
 <script>
 // ============================================================================
-// HOTSPOT DATA — sourced from verified spreadsheet, ordered south to north
+// CANVAS SCALING
+// ============================================================================
+const CANVAS_W = 1640;
+const CANVAS_H = 2360;
+const canvasEl = document.getElementById('canvas');
+const mapArea = document.getElementById('mapArea');
+const cesiumContainer = document.getElementById('cesiumContainer');
+const infoEl = document.getElementById('info');
+const APP_VERSION = '1.1.2';
+let currentScale = 1;
+
+function fitCanvas() {
+  currentScale = Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H);
+  canvasEl.style.transform = `scale(${currentScale})`;
+  infoEl.textContent = `v${APP_VERSION} | ${CANVAS_W}×${CANVAS_H} → ${Math.round(currentScale * 100)}%`;
+  positionCesium();
+}
+
+function positionCesium() {
+  const rect = mapArea.getBoundingClientRect();
+  cesiumContainer.style.left = rect.left + 'px';
+  cesiumContainer.style.top = rect.top + 'px';
+  cesiumContainer.style.width = rect.width + 'px';
+  cesiumContainer.style.height = rect.height + 'px';
+}
+
+fitCanvas();
+window.addEventListener('resize', () => {
+  fitCanvas();
+  if (viewer) viewer.resize();
+});
+
+// ============================================================================
+// BUILDING DATA
 // ============================================================================
 const BUILDINGS = [
   {
@@ -846,7 +843,7 @@ const BUILDINGS = [
   },
   {
     id: 'chapel-st-station', name: 'Southport Chapel St Station',
-    lat: 53.64708801, lon: -3.003943531, altitude: 25, side: 'east',
+    lat: 53.64708801, lon: -3.003943531, altitude: 25, side: 'north',
     timeline: [
       { name: 'Southport Chapel St Station', start: 1848, end: null, description: 'The Liverpool, Crosby and Southport Railway first reached Southport in July 1848 at a temporary terminus at Eastbank Street. The line was extended to the Chapel Street site in August 1851. At its largest the station had eleven regular platforms and two excursion platforms, serving as the main Lancashire and Yorkshire Railway terminus.', photos: [
         { url: 'images/ChapelSt/XXChapelSt_SouthportChapelStStation/1910.jpg', year: 1910 },
@@ -932,24 +929,26 @@ const BUILDINGS = [
 ];
 
 // ============================================================================
-// API KEY HANDLING
+// API KEY + CESIUM INIT
 // ============================================================================
 let viewer;
 const hotspotElements = new Map();
+const buildingCartesians = new Map();
+const MARKER_OFFSET = 8;
 
-const API_KEY = new URLSearchParams(window.location.search).get('key');
+let API_KEY = new URLSearchParams(window.location.search).get('key');
+if (API_KEY) {
+  localStorage.setItem('mapKey', API_KEY);
+} else {
+  API_KEY = localStorage.getItem('mapKey');
+}
 if (!API_KEY) {
   document.getElementById('loader').textContent = 'No API key — add ?key=YOUR_KEY to the URL.';
 } else {
   initCesium(API_KEY);
 }
 
-// ============================================================================
-// CESIUM INITIALISATION
-// ============================================================================
-
 async function initCesium(googleKey) {
-  // Cesium Ion is not required for Google tiles, but a default token avoids warnings
   Cesium.Ion.defaultAccessToken = '';
 
   viewer = new Cesium.Viewer('cesiumContainer', {
@@ -968,7 +967,7 @@ async function initCesium(googleKey) {
     skyAtmosphere: false,
   });
 
-  viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#1a1611');
+  viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#0a0a0c');
 
   try {
     const tileset = await Cesium.createGooglePhotorealistic3DTileset(
@@ -984,12 +983,9 @@ async function initCesium(googleKey) {
 
   // Clamp camera to the area of interest
   const BOUNDS = {
-    south: 53.641,
-    north: 53.657,
-    west: -3.016,
-    east: -2.996,
-    minHeight: 50,
-    maxHeight: 800
+    south: 53.641, north: 53.657,
+    west: -3.016, east: -2.996,
+    minHeight: 50, maxHeight: 800
   };
 
   viewer.scene.postRender.addEventListener(() => {
@@ -999,9 +995,7 @@ async function initCesium(googleKey) {
     const alt = carto.height;
 
     let clamped = false;
-    let clampedLon = lon;
-    let clampedLat = lat;
-    let clampedAlt = alt;
+    let clampedLon = lon, clampedLat = lat, clampedAlt = alt;
 
     if (lon < BOUNDS.west) { clampedLon = BOUNDS.west; clamped = true; }
     if (lon > BOUNDS.east) { clampedLon = BOUNDS.east; clamped = true; }
@@ -1013,16 +1007,12 @@ async function initCesium(googleKey) {
     if (clamped) {
       viewer.camera.setView({
         destination: Cesium.Cartesian3.fromDegrees(clampedLon, clampedLat, clampedAlt),
-        orientation: {
-          heading: viewer.camera.heading,
-          pitch: viewer.camera.pitch,
-          roll: viewer.camera.roll
-        }
+        orientation: { heading: viewer.camera.heading, pitch: viewer.camera.pitch, roll: viewer.camera.roll }
       });
     }
   });
 
-  // Fly to Lord Street, Southport
+  // Fly to Lord Street
   viewer.camera.flyTo({
     destination: Cesium.Cartesian3.fromDegrees(-3.0048, 53.6455, 380),
     orientation: {
@@ -1034,49 +1024,14 @@ async function initCesium(googleKey) {
     complete: () => {
       document.getElementById('loader').classList.add('hidden');
       buildHotspots();
+      setDefaultContent();
     }
   });
 }
 
 // ============================================================================
-// GLOBAL ERA DEFINITIONS
+// HOTSPOTS (positioned on body in viewport coordinates)
 // ============================================================================
-const GLOBAL_ERAS = [
-  { label: '1800–1915', start: 1800, end: 1915 },
-  { label: '1916–1929', start: 1916, end: 1929 },
-  { label: '1930–1969', start: 1930, end: 1969 },
-  { label: '1970–1989', start: 1970, end: 1989 }
-];
-
-let currentEraIdx = 0;
-
-function getPhotoForEra(building, era) {
-  let best = null;
-  for (const t of building.timeline) {
-    for (const p of t.photos) {
-      if (p.year >= era.start && p.year <= era.end) {
-        if (!best || p.year < best.year) best = p;
-      }
-    }
-  }
-  return best;
-}
-
-function getTimelineNameForYear(building, year) {
-  for (const t of building.timeline) {
-    const afterStart = !t.start || year >= t.start;
-    const beforeEnd = !t.end || year <= t.end;
-    if (afterStart && beforeEnd) return t.name;
-  }
-  return building.name;
-}
-
-// ============================================================================
-// HOTSPOT OVERLAY (thumbnail pins positioned by Cesium each frame)
-// ============================================================================
-const buildingCartesians = new Map();
-const MARKER_OFFSET = 8; // metres above sampled surface
-
 function buildHotspots() {
   BUILDINGS.forEach((b) => {
     const el = document.createElement('div');
@@ -1089,34 +1044,13 @@ function buildHotspots() {
     el.addEventListener('click', () => onHotspotClick(b));
     document.body.appendChild(el);
     hotspotElements.set(b.id, el);
-
     buildingCartesians.set(b.id, Cesium.Cartesian3.fromDegrees(b.lon, b.lat, b.altitude + MARKER_OFFSET));
   });
 
   viewer.scene.postRender.addEventListener(updateHotspotPositions);
-  initEraSelector();
-  switchEra(0);
+  initHotspotPhotos();
 }
 
-function onHotspotClick(b) {
-  const era = GLOBAL_ERAS[currentEraIdx];
-  const photo = getPhotoForEra(b, era);
-  if (photo) {
-    flyToBuilding(b, () => showPhoto(b));
-  } else {
-    const bestEra = findBestEraForBuilding(b);
-    if (bestEra !== -1) switchEra(bestEra);
-  }
-}
-
-function findBestEraForBuilding(b) {
-  for (let i = 0; i < GLOBAL_ERAS.length; i++) {
-    if (getPhotoForEra(b, GLOBAL_ERAS[i])) return i;
-  }
-  return -1;
-}
-
-// Re-sample surface heights from 3D tiles until all buildings resolve
 let heightsResolved = 0;
 function resampleHeights() {
   if (heightsResolved >= BUILDINGS.length) return;
@@ -1135,6 +1069,8 @@ function resampleHeights() {
 
 function updateHotspotPositions() {
   resampleHeights();
+  const cesiumRect = cesiumContainer.getBoundingClientRect();
+  let vis = 0, clip = 0, minY = Infinity, maxY = -Infinity;
 
   BUILDINGS.forEach((b) => {
     const el = hotspotElements.get(b.id);
@@ -1143,83 +1079,72 @@ function updateHotspotPositions() {
     const cartesian = buildingCartesians.get(b.id);
     const screen = Cesium.SceneTransforms.worldToWindowCoordinates(viewer.scene, cartesian);
 
-    if (!screen) {
-      el.style.display = 'none';
-      return;
-    }
+    if (!screen) { el.style.display = 'none'; return; }
 
     const cameraPos = viewer.camera.positionWC;
     const toPin = Cesium.Cartesian3.subtract(cartesian, cameraPos, new Cesium.Cartesian3());
     const dot = Cesium.Cartesian3.dot(viewer.camera.directionWC, toPin);
-    if (dot < 0) {
-      el.style.display = 'none';
-      return;
-    }
+    if (dot < 0) { el.style.display = 'none'; return; }
 
-    const mapFrame = document.getElementById('mapFrame');
-    const offsetX = mapFrame.offsetLeft;
-    const offsetY = mapFrame.offsetTop;
+    if (screen.y < minY) minY = screen.y;
+    if (screen.y > maxY) maxY = screen.y;
 
+    const pinY = screen.y + cesiumRect.top;
+    if (pinY > cesiumRect.bottom) { clip++; el.style.display = 'none'; return; }
+
+    vis++;
     el.style.display = 'block';
-    el.style.left = (screen.x + offsetX) + 'px';
-    el.style.top = (screen.y + offsetY) + 'px';
+    el.style.left = (screen.x + cesiumRect.left) + 'px';
+    el.style.top = pinY + 'px';
   });
+
+  infoEl.textContent = `v${APP_VERSION} | VIS:${vis} CLIP:${clip} minY:${Math.round(minY)} maxY:${Math.round(maxY)} CT:${Math.round(cesiumRect.top)} CB:${Math.round(cesiumRect.bottom)} CH:${Math.round(cesiumRect.height)}`;
 }
 
 // ============================================================================
-// ERA SELECTOR
+// ERA SYSTEM
 // ============================================================================
-function initEraSelector() {
-  document.querySelectorAll('.era-btn').forEach((btn) => {
-    btn.addEventListener('click', () => switchEra(parseInt(btn.dataset.era)));
-  });
-}
-
-const ERA_FILTERS = [
-  'sepia(1) saturate(0.4) contrast(1.1) brightness(0.9)',
-  'grayscale(1) sepia(0.35) hue-rotate(185deg) saturate(0.7) contrast(1.1) brightness(0.9)',
-  'saturate(0.65) contrast(1.05) brightness(0.95)',
-  'none'
+const GLOBAL_ERAS = [
+  { label: '1800–1915', start: 1800, end: 1915 },
+  { label: '1916–1929', start: 1916, end: 1929 },
+  { label: '1930–1969', start: 1930, end: 1969 },
+  { label: '1970–1989', start: 1970, end: 1989 }
 ];
+let currentEraIdx = 0;
 
-function switchEra(idx) {
-  currentEraIdx = idx;
-  const era = GLOBAL_ERAS[idx];
+function getPhotoForEra(building, era) {
+  let best = null;
+  for (const t of building.timeline) { for (const p of t.photos) { if (p.year >= era.start && p.year <= era.end) { if (!best || p.year < best.year) best = p; } } }
+  return best;
+}
 
-  document.getElementById('cesiumContainer').style.filter = ERA_FILTERS[idx];
+function getAnyPhoto(building) {
+  for (const t of building.timeline) { for (const p of t.photos) { return p; } }
+  return null;
+}
 
-  document.querySelectorAll('.era-btn').forEach((btn, i) =>
-    btn.classList.toggle('active', i === idx)
-  );
-
-  document.querySelectorAll('.header-art').forEach((art) =>
-    art.classList.toggle('active', parseInt(art.dataset.era) === idx)
-  );
-
-  const startYear = era.label.split('–')[0];
-  const endYear = era.label.split('–')[1];
-  document.getElementById('eraYearStart').textContent = startYear;
-  document.getElementById('eraYearEnd').textContent = endYear;
-
+function initHotspotPhotos() {
+  const era = GLOBAL_ERAS[currentEraIdx];
+  cesiumContainer.style.filter = 'none';
   BUILDINGS.forEach((b) => {
     const el = hotspotElements.get(b.id);
-    const photo = getPhotoForEra(b, era);
-
-    if (photo) {
-      el.classList.remove('no-photo');
-      const img = el.querySelector('img');
-      img.src = photo.url;
-      img.alt = `${b.name}, c.${photo.year}`;
-    } else {
-      el.classList.add('no-photo');
-    }
+    const photo = getPhotoForEra(b, era) || getAnyPhoto(b);
+    if (photo) { el.classList.remove('no-photo'); const img = el.querySelector('img'); img.src = photo.url; img.alt = `${b.name}, c.${photo.year}`; }
+    else { el.classList.add('no-photo'); }
   });
-
-  closeViewer();
 }
 
 // ============================================================================
-// PHOTO LIGHTBOX (fullscreen overlay)
+// HOTSPOT CLICK → FLY-TO → DETAIL
+// ============================================================================
+function onHotspotClick(b) {
+  const era = GLOBAL_ERAS[currentEraIdx];
+  const photo = getPhotoForEra(b, era) || getAnyPhoto(b);
+  if (photo) { flyToBuilding(b, () => showBuildingDetail(b)); }
+}
+
+// ============================================================================
+// CAMERA FLY-TO
 // ============================================================================
 let overviewCamera = null;
 
@@ -1231,67 +1156,12 @@ function saveOverviewCamera() {
   };
 }
 
-function getTimelineEntryForYear(building, year) {
-  for (const t of building.timeline) {
-    const afterStart = !t.start || year >= t.start;
-    const beforeEnd = !t.end || year <= t.end;
-    if (afterStart && beforeEnd) return t;
-  }
-  return building.timeline[0];
-}
-
-function formatDateRange(entry) {
-  const start = entry.start || '?';
-  const end = entry.end || 'present';
-  return `${start}–${end}`;
-}
-
-function showPhoto(b) {
-  const era = GLOBAL_ERAS[currentEraIdx];
-  const photo = getPhotoForEra(b, era);
-  if (!photo) return;
-
-  const entry = getTimelineEntryForYear(b, photo.year);
-  const name = entry ? entry.name : b.name;
-  document.getElementById('viewerImg').src = photo.url;
-  document.getElementById('viewerImg').alt = `${name}, c.${photo.year}`;
-  document.getElementById('viewerName').textContent = name;
-  document.getElementById('viewerDateRange').textContent = entry ? formatDateRange(entry) : '';
-  document.getElementById('viewerDate').textContent = `C. ${photo.year}`;
-  document.getElementById('viewerDescription').textContent = entry && entry.description ? entry.description : '';
-  document.getElementById('photoViewer').classList.add('open');
-  document.body.classList.add('viewer-active');
-  document.getElementById('viewerClose').classList.add('visible');
-}
-
-function closeViewer() {
-  document.getElementById('photoViewer').classList.remove('open');
-  document.body.classList.remove('viewer-active');
-  document.getElementById('viewerClose').classList.remove('visible');
-  if (overviewCamera) {
-    viewer.camera.flyTo({
-      destination: overviewCamera.position,
-      orientation: {
-        direction: overviewCamera.direction,
-        up: overviewCamera.up
-      },
-      duration: 1.4
-    });
-  }
-}
-
-document.getElementById('viewerClose').addEventListener('click', closeViewer);
-document.getElementById('photoViewer').addEventListener('click', (e) => {
-  if (e.target === e.currentTarget) closeViewer();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeViewer();
-});
-
 function flyToBuilding(b, onComplete) {
   const STREET_BEARING = 20;
   const OFFSET_M = 100;
   const ALT = 110;
+  const TARGET_DESIGN_X = CANVAS_W - 512;
+  const TARGET_DESIGN_Y = 512;
 
   saveOverviewCamera();
 
@@ -1307,16 +1177,164 @@ function flyToBuilding(b, onComplete) {
 
   const heading = ((camBearing + 180) % 360 + 360) % 360;
 
+  const basePitch = -30;
+  const mapHeight = CANVAS_H - 512;
+  const fovY = Cesium.Math.toRadians(60);
+  const aspect = CANVAS_W / mapHeight;
+  const fovX = 2 * Math.atan(Math.tan(fovY / 2) * aspect);
+  const fracX = (TARGET_DESIGN_X - CANVAS_W / 2) / CANVAS_W;
+  const fracY = (TARGET_DESIGN_Y - mapHeight / 2) / mapHeight;
+  const headingOffset = -fracX * fovX;
+  const pitchOffset = fracY * fovY;
+
   viewer.camera.flyTo({
     destination: Cesium.Cartesian3.fromDegrees(b.lon + dLon, b.lat + dLat, ALT),
     orientation: {
-      heading: Cesium.Math.toRadians(heading),
-      pitch: Cesium.Math.toRadians(-30),
+      heading: Cesium.Math.toRadians(heading) + headingOffset,
+      pitch: Cesium.Math.toRadians(basePitch) + pitchOffset,
       roll: 0
     },
     duration: 1.6,
     complete: () => { if (onComplete) onComplete(); }
   });
+}
+
+// ============================================================================
+// BUILDING DETAIL
+// ============================================================================
+const detailEl = document.getElementById('buildingDetail');
+const frameEl = document.getElementById('frame');
+const photoEl = document.getElementById('photo');
+const headingEl = document.getElementById('heading');
+const periodEl = document.getElementById('period');
+const barEl = document.getElementById('bar');
+const contentEl = document.getElementById('content');
+const textEl = document.getElementById('contentText');
+
+function classify(w, h) { const r = w / h; if (r > 1.2) return 'landscape'; if (r < 0.85) return 'portrait'; return 'square'; }
+
+function getTimelineEntryForYear(building, year) {
+  for (const t of building.timeline) { if ((!t.start || year >= t.start) && (!t.end || year <= t.end)) return t; }
+  return building.timeline[0];
+}
+
+function showBuildingDetail(b) {
+  const era = GLOBAL_ERAS[currentEraIdx];
+  const photo = getPhotoForEra(b, era) || getAnyPhoto(b);
+  if (!photo) return;
+
+  const entry = getTimelineEntryForYear(b, photo.year);
+  const name = entry ? entry.name : b.name;
+
+  photoEl.src = photo.url;
+  photoEl.onload = () => { frameEl.classList.remove('portrait', 'landscape', 'square'); frameEl.classList.add(classify(photoEl.naturalWidth, photoEl.naturalHeight)); };
+
+  headingEl.innerHTML = '';
+  name.split('').forEach(ch => {
+    const span = document.createElement('span');
+    span.classList.add('letter');
+    if (ch === ' ') { span.classList.add('space'); span.innerHTML = '&nbsp;'; }
+    else { span.textContent = ch; }
+    headingEl.appendChild(span);
+  });
+
+  if (entry && entry.start && entry.end) periodEl.textContent = `${entry.start} — ${entry.end}`;
+  else if (entry && entry.start) periodEl.textContent = `Built ${entry.start}`;
+  else periodEl.textContent = b.name;
+
+  textEl.innerHTML = '';
+  contentEl.classList.remove('active');
+
+  if (entry && entry.description) {
+    const desc = document.createElement('span');
+    desc.className = 'line description';
+    desc.textContent = entry.description;
+    textEl.appendChild(desc);
+  }
+
+  document.fonts.ready.then(() => {
+    const availW = CANVAS_W - 64;
+    headingEl.style.transform = `scaleX(${availW / headingEl.scrollWidth})`;
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = getComputedStyle(periodEl).font;
+    barEl.style.height = `${ctx.measureText(periodEl.textContent).actualBoundingBoxAscent}px`;
+  });
+
+  detailEl.classList.remove('active');
+  void detailEl.offsetWidth;
+
+  const letters = headingEl.querySelectorAll('.letter');
+  const totalStagger = 800;
+  letters.forEach((el, i) => {
+    el.style.animationDelay = `${letters.length > 1 ? (i / (letters.length - 1)) * totalStagger : 0}ms`;
+  });
+
+  detailEl.classList.add('active');
+  document.body.classList.add('detail-active');
+  document.getElementById('closeBtn').classList.add('visible');
+  viewer.scene.screenSpaceCameraController.enableInputs = false;
+
+  setTimeout(() => {
+    const lines = textEl.querySelectorAll('.line');
+    lines.forEach((el, i) => {
+      el.style.animationDelay = `${lines.length > 1 ? (i / (lines.length - 1)) * 500 : 0}ms`;
+    });
+    contentEl.classList.add('active');
+  }, 1000);
+}
+
+function closeDetail() {
+  detailEl.classList.remove('active');
+  contentEl.classList.remove('active');
+  document.body.classList.remove('detail-active');
+  document.getElementById('closeBtn').classList.remove('visible');
+  if (viewer) viewer.scene.screenSpaceCameraController.enableInputs = true;
+  headingEl.querySelectorAll('.letter').forEach(el => el.style.animationDelay = '');
+  textEl.querySelectorAll('.line').forEach(el => el.style.animationDelay = '');
+  setDefaultContent();
+  if (overviewCamera) {
+    viewer.camera.flyTo({
+      destination: overviewCamera.position,
+      orientation: { direction: overviewCamera.direction, up: overviewCamera.up },
+      duration: 1.4
+    });
+    overviewCamera = null;
+  }
+}
+
+function setDefaultContent() {
+  textEl.innerHTML = '';
+  const sub = document.createElement('span');
+  sub.className = 'line subheading';
+  sub.textContent = 'Lord Street, Southport';
+  sub.style.opacity = '1';
+  sub.style.transform = 'none';
+  textEl.appendChild(sub);
+  const desc = document.createElement('span');
+  desc.className = 'line description';
+  desc.textContent = 'Click a marker to explore a building\'s history through time.';
+  desc.style.opacity = '1';
+  desc.style.transform = 'none';
+  textEl.appendChild(desc);
+}
+
+document.getElementById('closeBtn').addEventListener('click', closeDetail);
+
+const fsBtn = document.getElementById('fullscreenBtn');
+if (document.documentElement.requestFullscreen) {
+  fsBtn.style.display = 'block';
+  fsBtn.addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      document.documentElement.requestFullscreen();
+    }
+  });
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
 }
 </script>
 </body>
