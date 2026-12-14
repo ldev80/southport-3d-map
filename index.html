@@ -618,7 +618,7 @@ const BUILDINGS = [
   },
   {
     id: 'lord-st-station', name: 'Lord St Railway Station',
-    lat: 53.64493891, lon: -3.012235937, altitude: 25, side: 'west',
+    lat: 53.64493891, lon: -3.012235937, altitude: 25, side: 'north',
     timeline: [
       { name: 'Lord St Railway Station', start: 1884, end: 1959, description: 'Opened 1 September 1884 as the northern terminus of the Southport and Cheshire Lines Extension Railway from Aintree. The station had five platforms and was built partly to tap the holiday trade. It closed to passengers on 7 January 1952. The building was later used by Ribble Buses, then as a supermarket, and has since been converted into a hotel.', photos: [
         { url: 'images/LordSt/Lord St Railway Station/1930.jpg', year: 1930 }
@@ -1295,7 +1295,8 @@ function flyToBuilding(b, onComplete) {
 
   saveOverviewCamera();
 
-  const camBearing = b.side === 'west' ? STREET_BEARING + 90 : STREET_BEARING - 90;
+  const sideOffsets = { west: 90, east: -90, north: 0, south: 180 };
+  const camBearing = STREET_BEARING + (sideOffsets[b.side] ?? -90);
   const camBearingRad = Cesium.Math.toRadians(camBearing);
 
   const mPerDegreeLat = 111000;
