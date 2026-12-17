@@ -478,21 +478,12 @@ body.detail-active .hotspot {
 .loader.hidden { display: none; }
 
 .info {
-  position: fixed;
-  top: 16px;
-  left: 24px;
-  font-family: var(--font-body);
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.3);
-  z-index: 200;
-  pointer-events: none;
+  display: none;
 }
 #fullscreenBtn {
   position: fixed;
   top: 12px;
-  right: 12px;
+  left: 12px;
   z-index: 200;
   width: 36px;
   height: 36px;
@@ -1329,6 +1320,9 @@ if (document.documentElement.requestFullscreen) {
     } else {
       document.documentElement.requestFullscreen();
     }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fsBtn.textContent = document.fullscreenElement ? '✖' : '⛶';
   });
 }
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
