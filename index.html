@@ -547,7 +547,9 @@ body.detail-active .hotspot {
 // CANVAS SCALING
 // ============================================================================
 const CANVAS_W = 1640;
-const CANVAS_H = 2360;
+// CANVAS_H is now dynamic — derived from the viewport aspect ratio
+// Original fixed value: 2360
+let CANVAS_H = Math.round(CANVAS_W * (window.innerHeight / window.innerWidth));
 const canvasEl = document.getElementById('canvas');
 const mapArea = document.getElementById('mapArea');
 const cesiumContainer = document.getElementById('cesiumContainer');
@@ -556,7 +558,9 @@ const APP_VERSION = '1.1.2';
 let currentScale = 1;
 
 function fitCanvas() {
-  currentScale = Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H);
+  CANVAS_H = Math.round(CANVAS_W * (window.innerHeight / window.innerWidth));
+  canvasEl.style.height = CANVAS_H + 'px';
+  currentScale = window.innerWidth / CANVAS_W;
   canvasEl.style.transform = `scale(${currentScale})`;
   infoEl.textContent = `v${APP_VERSION} | ${CANVAS_W}×${CANVAS_H} → ${Math.round(currentScale * 100)}%`;
   positionCesium();
