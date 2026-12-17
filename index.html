@@ -75,6 +75,7 @@ body {
 #cesiumContainer {
   position: fixed;
   z-index: 0;
+  isolation: isolate;
   transition: filter 1.2s ease;
 }
 
@@ -392,7 +393,7 @@ body {
   transform: translate(-50%, -100%);
   cursor: pointer;
   pointer-events: auto;
-  z-index: 5;
+  z-index: 10;
   transition: transform 0.2s cubic-bezier(.2,.8,.2,1);
   will-change: transform;
 }
