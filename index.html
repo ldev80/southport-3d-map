@@ -1060,7 +1060,8 @@ function resampleHeights() {
     const h = viewer.scene.sampleHeight(carto);
     if (h != null) {
       b._heightSampled = true;
-      buildingCartesians.set(b.id, Cesium.Cartesian3.fromDegrees(b.lon, b.lat, h + MARKER_OFFSET));
+      const finalH = Math.max(h, b.altitude) + MARKER_OFFSET;
+      buildingCartesians.set(b.id, Cesium.Cartesian3.fromDegrees(b.lon, b.lat, finalH));
       heightsResolved++;
     }
   });
